@@ -1,0 +1,45 @@
+# =============================================================================
+# Moatassime sites - Production Overrides (Pull from Registry)
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# =============================================================================
+# This configuration pulls a pre-built image from GitHub Container Registry
+# instead of building on the server, resulting in faster deployments.
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # The two sites (Production: Nginx with the static files)
+  # ---------------------------------------------------------------------------
+  web:
+    # Use pre-built image from GitHub Container Registry
+    # The image tag is set via environment variable during deployment
+    image: ${IMAGE_NAME:-ghcr.io/moatassime-saad/portfolio}:${IMAGE_TAG:-latest}
+
+    # Remove build config - we're pulling, not building
+    build: !reset null
+
+    ports:
+      # Reachable only from the server itself: its own Nginx sits in front
+      # (deploy/nginx/host.conf). 8080 to 8082 belong to other projects there.
+      - "127.0.0.1:${APP_PORT:-8090}:80"
+
+    # 127.0.0.1, not localhost: busybox resolves localhost to ::1 first and
+    # Nginx listens on IPv4 only here.
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 16M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

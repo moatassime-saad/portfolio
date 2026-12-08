@@ -1,0 +1,225 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+/*
+ * The entry page of moatassime.com. Same look as the portfolio: one grotesque
+ * family (Archivo), black, white and one accent, hard edges, no shadows.
+ * Two cards of exactly the same build; only their colors and words differ.
+ */
+
+:root {
+  --ink: #0c0c0c;
+  --paper: #ffffff;
+  --accent: #f2330d;
+  --fog: #8d8d8d; /* grey text on black */
+  --smoke: #6a6a6a; /* a quieter grey, for very large type on black */
+  --pad: 1rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--ink);
+  font-family: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* Read by screen readers and search engines, not drawn. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Phone: one card above the other, each at least half the screen. */
+.doors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100svh;
+}
+
+.door {
+  /* The name is sized from the card's own width. */
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.5rem;
+  min-height: 50svh;
+  padding: var(--pad);
+  color: inherit;
+  text-decoration: none;
+}
+
+.door--open {
+  background: var(--paper);
+  color: var(--ink);
+  --rule: var(--ink);
+  --quiet: var(--ink);
+  --flag-bg: var(--accent);
+  --flag-ink: var(--ink);
+  --flag-line: var(--accent);
+}
+
+.door--closed {
+  background: var(--ink);
+  color: var(--fog);
+  cursor: not-allowed;
+  --rule: var(--smoke);
+  --quiet: var(--fog);
+  --flag-bg: transparent;
+  --flag-ink: var(--fog);
+  --flag-line: var(--smoke);
+}
+
+.door--closed .door__name {
+  color: var(--smoke);
+}
+
+/* Number on the left, state on the right, on a thick rule. */
+.door__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--rule);
+}
+
+.door__num {
+  font-size: 1.125rem;
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 1;
+}
+
+.door__flag {
+  padding: 0.3125rem 0.5rem 0.25rem;
+  border: 1.5px solid var(--flag-line);
+  background: var(--flag-bg);
+  color: var(--flag-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Two lines, first name then family name. "MOATASSIME" is the wider word and
+   is 5.04em wide: the size keeps it inside the card on every screen, and
+   never taller than the screen allows. */
+.door__name {
+  margin-left: -0.02em;
+  font-size: min(100cqw / 5.1, 21svh);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.85;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.door__name span {
+  display: block;
+}
+
+.door__role {
+  margin-top: 1.125rem;
+  font-size: min(1.75rem, 100cqw / 13.6);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.door__line {
+  margin-top: 0.5rem;
+  color: var(--quiet);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* The address on the left, the arrow on the right, on a thin rule. */
+.door__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 3rem;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.door__arrow {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* The open card turns to the accent color under the pointer or the keyboard. */
+.door--open:hover,
+.door--open:focus-visible {
+  background: var(--accent);
+  --flag-bg: var(--ink);
+  --flag-ink: var(--paper);
+  --flag-line: var(--ink);
+}
+
+.door--open:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -9px;
+}
+
+/* Wide screens: the two cards side by side, each the full height. */
+@media (min-width: 48rem) {
+  :root {
+    --pad: 2rem;
+  }
+
+  .doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .door {
+    min-height: 100svh;
+  }
+
+  .door__line {
+    font-size: 1.125rem;
+  }
+
+  .door__foot {
+    height: 3.5rem;
+    margin-top: 2rem;
+  }
+}

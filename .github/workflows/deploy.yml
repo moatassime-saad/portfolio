@@ -1,4 +1,22 @@
-name: Deploy portfolio
+# =============================================================================
+# Moatassime sites - Production Deployment
+# =============================================================================
+# This workflow:
+#   1. Builds the Docker image on GitHub Actions (fast, cached)
+#   2. Pushes it to GitHub Container Registry (GHCR)
+#   3. SSHs to the VPS, pulls the new image and swaps the container
+#   4. Installs the server's Nginx site file and runs health checks
+#
+# One image serves saad.moatassime.com (the portfolio) and moatassime.com
+# (the entry page). It runs on host port 8090, behind the server's own Nginx,
+# and deploys into SERVER_PROJECT_PATH, apart from the other projects there.
+#
+# Repository secrets: SERVER_HOST, SERVER_USER, SSH_PRIVATE_KEY and
+# SSH_KNOWN_HOSTS (the server's public host key, so the connection is to the
+# real server and nothing else).
+# =============================================================================
+
+name: Deploy
 
 on:
   push:
@@ -6,42 +24,142 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-portfolio
-  cancel-in-progress: true
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  APP_PORT: 8090
+  SERVER_PROJECT_PATH: /opt/portfolio
+  SITE_HOST: saad.moatassime.com
+  HOME_HOST: moatassime.com
 
 jobs:
-  deploy:
+  # ---------------------------------------------------------------------------
+  # Build & Push Docker Image
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build & Push Image
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    outputs:
+      image_tag: ${{ steps.meta.outputs.version }}
+      image_name: ${{ steps.image.outputs.name }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "${{ secrets.SERVER_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Set lowercase image name
+        id: image
+        run: echo "name=${{ env.REGISTRY }}/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_OUTPUT
 
-      - name: Bootstrap server (installs nginx if missing)
-        run: |
-          ssh -i ~/.ssh/id_ed25519 \
-            "${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}" \
-            'bash -s' < deploy/bootstrap.sh
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Deploy site files
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=sha,prefix=
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      # The build type checks, builds and pre-renders both sites, so a broken
+      # page stops here and never reaches the server.
+      - name: Build and Push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          target: production
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ---------------------------------------------------------------------------
+  # Deploy to VPS
+  # ---------------------------------------------------------------------------
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    needs: build
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout (for the compose and deploy files)
+        uses: actions/checkout@v4
+
+      - name: Validate Secrets
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
-          rsync -avz --delete \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='.gitignore' \
-            --exclude='deploy' \
-            --exclude='.claude' \
-            --exclude='.idea' \
-            --exclude='.vscode' \
-            --exclude='.DS_Store' \
-            --exclude='resume.html' \
-            --exclude='Moatassime_Saad_Resume.pdf' \
-            -e "ssh -i ~/.ssh/id_ed25519" \
-            ./ \
-            "${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}:/var/www/saad/"
+          for v in SERVER_HOST SERVER_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS; do
+            [ -n "${!v}" ] || { echo "::error::Missing repository secret $v"; exit 1; }
+          done
+          echo "✅ All required secrets are present."
+
+      - name: Setup SSH
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host prod\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  ServerAliveInterval 30\n' \
+            "$SERVER_HOST" "$SERVER_USER" > ~/.ssh/config
+          ssh prod true
+          echo "✅ Connected to the server."
+
+      - name: Sync compose and deploy files to VPS
+        run: |
+          ssh prod "mkdir -p '$SERVER_PROJECT_PATH'"
+          tar czf - docker-compose.yml docker-compose.prod.yml deploy | ssh prod "tar xzf - -C '$SERVER_PROJECT_PATH'"
+
+      # The image is pulled with this run's own token, handed over on standard
+      # input. The server keeps no registry password: the login is removed when
+      # the deploy script ends.
+      - name: Pull and Deploy
+        env:
+          IMAGE_NAME: ${{ needs.build.outputs.image_name }}
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "🚀 Deploying ${IMAGE_NAME}:${IMAGE_TAG}"
+          printf '%s\n' "$GHCR_TOKEN" | ssh prod \
+            "IMAGE_NAME='$IMAGE_NAME' IMAGE_TAG='$IMAGE_TAG' APP_PORT='$APP_PORT' SITE_HOST='$SITE_HOST' HOME_HOST='$HOME_HOST' GHCR_USER='$GHCR_USER' bash '$SERVER_PROJECT_PATH/deploy/remote-deploy.sh'"
+
+      # Through Cloudflare. A warning rather than a failure: the checks on the
+      # server already passed, and a new DNS record can take a few minutes.
+      - name: Public check
+        continue-on-error: true
+        run: |
+          for host in "$SITE_HOST" "$HOME_HOST"; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 6 --retry-all-errors "https://$host/" || true)
+            echo "https://$host/ answered $code"
+            [ "$code" = 200 ] || echo "::warning::https://$host/ is not answering 200 yet (DNS record in Cloudflare?)"
+          done

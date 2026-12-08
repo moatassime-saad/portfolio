@@ -1,0 +1,26 @@
+# =============================================================================
+# Moatassime sites - Docker Compose Configuration
+# Local:      docker compose up
+# Production: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# =============================================================================
+
+# Explicit project name so container/network/image/volume names are
+# "moatassime-portfolio-*" regardless of the folder name, and never collide
+# with the other projects on the same host.
+name: moatassime-portfolio
+
+services:
+  # ---------------------------------------------------------------------------
+  # The two sites (Vite dev servers locally, Nginx with static files in prod)
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ${BUILD_TARGET:-development}
+    container_name: moatassime_portfolio
+    restart: unless-stopped
+    # No ports and no volumes here on purpose. Anything mounted in the base
+    # file also lands in production, where a bind mount over the image's files
+    # would hide the built sites. Dev ports and mounts live in the override
+    # file, production ones in docker-compose.prod.yml.

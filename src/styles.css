@@ -1,0 +1,1647 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. One grotesque family (Archivo, self-hosted, variable width),
+ * black, white and one accent. Change --color-accent to recolor the whole site.
+ */
+@theme {
+  --font-sans: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  --color-ink: #0c0c0c;
+  --color-paper: #ffffff;
+  --color-accent: #f2330d;
+  --color-fog: #8d8d8d; /* grey on black */
+  --color-smoke: #6a6a6a; /* grey on white */
+
+  --breakpoint-wide: 80rem;
+}
+
+:root {
+  /* Archivo metrics, used to line type up by its capital letters. */
+  --cap: 0.688; /* capital height in em */
+  --trim-top: 0.146em; /* space above the capitals in a line-height 1 box */
+  --trim-bottom: 0.166em; /* space under the baseline in a line-height 1 box */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* The "Watch 60 seconds" button glides to the video, unless the visitor
+     asked for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* A picture's wrapper takes no part in the layout: the image inside is
+     sized and placed as if it stood alone. */
+  picture {
+    display: contents;
+  }
+
+  /* Nothing may make the page wider than the screen: on a phone that lets
+     the page drag sideways before it scrolls. */
+  #root {
+    overflow-x: clip;
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------------------------ */
+  /* Shared pieces                                                        */
+  /* ------------------------------------------------------------------ */
+
+  /* Trims a line of text to its capitals: the box starts at the top of the
+     capitals and ends on the baseline. */
+  .cap-trim {
+    display: block;
+    line-height: 1;
+    margin-top: calc(-1 * var(--trim-top));
+    margin-bottom: calc(-1 * var(--trim-bottom));
+  }
+
+  .t-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .t-num {
+    font-size: 1.25rem;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 1;
+  }
+
+  .flag {
+    display: inline-flex;
+    align-items: center;
+    height: 1.5rem;
+    padding: 0 0.5rem;
+    background: var(--color-accent);
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1.5px solid currentColor;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  .btn:hover,
+  .btn:focus-visible {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  .btn svg {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 01 Hero: red panel, name split in two colors                         */
+  /*                                                                      */
+  /* Phone: the panel is the whole screen, SAAD runs edge to edge.        */
+  /* Wide screens: the panel is exactly as wide as the photo. SAAD spans  */
+  /* the page, black on white outside the panel and white on red inside,  */
+  /* with the head standing in the gap between the two A's.               */
+  /* ------------------------------------------------------------------ */
+
+  .hero {
+    --pad: 1rem;
+    --ar: calc(var(--photo-w) / var(--photo-h));
+    --ww: min(100vw, 40rem); /* width of the word SAAD */
+    --bw: min(100vw - 2 * var(--pad), 38rem); /* width of the text block */
+    --fs: calc(var(--ww) / 2.038);
+    --pw: min(118vw, var(--photo-max));
+    --ph: calc(var(--pw) / var(--ar));
+    --overlap: 0.42;
+
+    position: relative;
+    overflow: clip;
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  .hero__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: 3rem;
+    padding: 0 var(--pad);
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .hero__bar-left {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+
+  /* The name gives way first if the bar runs out of room. */
+  .hero__bar-left .t-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hero__bar .t-label {
+    font-size: clamp(0.625rem, 2.9vw, 0.75rem);
+    letter-spacing: 0.06em;
+  }
+
+  .hero .flag {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .hero__stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 0.875rem;
+  }
+
+  .hero__word {
+    display: block;
+    margin: calc(-1 * var(--trim-top)) 0 calc(-1 * var(--trim-bottom));
+    font-size: var(--fs);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-paper);
+  }
+
+  .hero__word--inside {
+    display: none;
+  }
+
+  .hero__panel {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--pw);
+    height: calc(var(--ph) * var(--crop));
+    margin-top: calc(-1 * (var(--fs) * var(--cap) * var(--overlap) + var(--ph) * var(--hair-top)));
+    overflow: hidden;
+  }
+
+  .hero__panel img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+
+  .hero__info {
+    position: relative;
+    z-index: 2;
+    padding: 1.125rem var(--pad) 1.5rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .hero__info-inner {
+    width: var(--bw);
+    margin: 0 auto;
+  }
+
+  .hero__title {
+    font-size: calc(var(--bw) / 12.861);
+    font-weight: 800;
+    font-stretch: 62%;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .hero__line {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-ink);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .hero__side {
+    margin-top: 0.875rem;
+  }
+
+  .hero__loc {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  /* Three equal links in one ruled row, then the video button. */
+  /* Equal cells, however many links there are (the CV shows only once its
+     file exists). */
+  .hero__links {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border: 1.5px solid var(--color-ink);
+  }
+
+  .hero__links .btn {
+    padding: 0 0.25rem;
+    border: 0;
+    border-left: 1.5px solid var(--color-ink);
+  }
+
+  .hero__links .btn:first-child {
+    border-left: 0;
+  }
+
+  .hero__links .btn:hover,
+  .hero__links .btn:focus-visible {
+    border-color: var(--color-ink);
+  }
+
+  .hero__watch {
+    width: 100%;
+    margin-top: 0.5rem;
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .hero__ground {
+    height: 0.75rem;
+    background: var(--color-ink);
+  }
+
+  @media (min-width: 80rem) {
+    .hero {
+      --pad: 2rem;
+      --s: min(
+        clamp(6.2px, 1svh, min(var(--photo-max) / 67.23, 9.6px)),
+        (50vw - var(--pad)) / 84.6
+      );
+      --ph: calc(var(--s) * 84);
+      --pw: calc(var(--ph) * var(--ar));
+      --fs: calc(var(--s) * 81.4);
+
+      height: calc(var(--s) * 100);
+      background: var(--color-paper);
+    }
+
+    .hero .flag {
+      background: var(--color-accent);
+      color: var(--color-ink);
+    }
+
+    .hero__bar {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 3;
+      height: calc(var(--s) * 7);
+    }
+
+    .hero__stage {
+      display: block;
+      padding: 0;
+    }
+
+    /* The capitals start 10 units from the top and end on the shoulder line.
+       The word is placed so the gap between the two A's sits on the center. */
+    .hero__word {
+      position: absolute;
+      top: calc(var(--s) * 10 - var(--fs) * 0.146);
+      left: 50%;
+      margin: 0;
+      transform: translateX(-0.999em);
+    }
+
+    .hero__word--base {
+      color: var(--color-ink);
+    }
+
+    .hero__word--inside {
+      display: block;
+      color: var(--color-paper);
+    }
+
+    .hero__panel {
+      position: absolute;
+      top: 0;
+      bottom: calc(var(--s) * 2);
+      left: 50%;
+      height: auto;
+      margin: 0;
+      transform: translateX(-50%);
+      background: var(--color-accent);
+    }
+
+    .hero__panel img {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    .hero__info {
+      position: absolute;
+      right: 0;
+      bottom: calc(var(--s) * 2);
+      left: 0;
+      padding: 0 var(--pad) calc(var(--s) * 3.5);
+      background: none;
+      pointer-events: none;
+    }
+
+    .hero__info-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--pw) minmax(0, 1fr);
+      align-items: stretch;
+      width: auto;
+      margin: 0;
+    }
+
+    /* The two flanks mirror each other: same width, same height, the top
+       rules on one line, the first lines level, the last lines level. */
+    .hero__main,
+    .hero__side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: calc(var(--s) * 1.5);
+      width: min(22rem, 100% - 2.5rem);
+      margin-top: 0;
+      padding-top: calc(var(--s) * 1.75);
+      border-top: 2px solid var(--color-ink);
+      pointer-events: auto;
+    }
+
+    .hero__main {
+      grid-column: 1;
+      justify-self: start;
+    }
+
+    .hero__side {
+      grid-column: 3;
+      justify-self: end;
+    }
+
+    /* Two lines, always broken after the "&". */
+    .hero__title {
+      max-width: 8.4em;
+      margin: -0.121em 0 0;
+      font-size: calc(var(--s) * 3.9);
+      line-height: 0.95;
+      white-space: normal;
+    }
+
+    /* The last line of text stands on the bottom edge of the buttons. */
+    .hero__line {
+      margin: 0 0 -0.34em;
+      padding-top: 0;
+      border-top: 0;
+      font-size: calc(var(--s) * 2.5);
+      line-height: 1.35;
+    }
+
+    .hero__loc {
+      margin-top: calc(-1 * var(--trim-top));
+      padding: 0;
+      border-top: 0;
+    }
+
+    .hero__ground {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: calc(var(--s) * 2);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Chapter header, shared by every chapter after the hero               */
+  /* ------------------------------------------------------------------ */
+
+  .chapter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.625rem;
+    border-top: 2px solid currentColor;
+  }
+
+  .chapter {
+    --rule: var(--color-ink); /* strong lines */
+    --hair: #d2d2d2; /* thin lines */
+    --quiet: var(--color-smoke); /* grey text and tags */
+    --slot: #ededed; /* placeholder fill */
+
+    padding: 3.5rem 1rem 4.5rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .chapter--dark {
+    --rule: var(--color-paper);
+    --hair: #3a3a3a;
+    --quiet: var(--color-fog);
+    --slot: #1d1d1d;
+
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .chapter__inner {
+    max-width: 82rem;
+    margin: 0 auto;
+  }
+
+  /* One size for every chapter headline. */
+  .chapter-headline {
+    margin: 1.5rem 0 0;
+    font-size: clamp(3.25rem, 17vw, 10rem);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /*
+   * Harmony rule for every text block that repeats (intros, descriptions,
+   * ownership lines, captions, notes): the block has a fixed maximum width,
+   * so it breaks into the same number of lines on every screen, and the
+   * wording in content.ts is cut to the same length inside each group.
+   * Matching blocks therefore always have the same size.
+   */
+  .chapter-intro {
+    max-width: 20.5rem;
+    margin-top: 1.5rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  /* Small grey context tags: dates and scale figures. Never headlines. */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag {
+    padding: 0.3125rem 0.4375rem;
+    border: 1px solid var(--quiet);
+    color: var(--quiet);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Media: a real file, or a placeholder box in the final size           */
+  /* ------------------------------------------------------------------ */
+
+  .media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    background: var(--slot);
+    container-type: inline-size;
+  }
+
+  .media img,
+  .media video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Placeholder: one diagonal, what goes here on top, the details below. */
+  .media--empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: clamp(0.5rem, 2.5cqw, 1.25rem);
+    border: 1.5px solid var(--rule);
+    background-image: linear-gradient(
+      to top right,
+      transparent calc(50% - 0.5px),
+      var(--hair) calc(50% - 0.5px),
+      var(--hair) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    );
+  }
+
+  .media__type {
+    padding: 0.375rem 0.5rem;
+    background: var(--rule);
+    color: var(--slot);
+    font-size: clamp(0.625rem, 1.6cqw + 0.3rem, 0.75rem);
+    white-space: nowrap;
+  }
+
+  .media__desc {
+    max-width: 30rem;
+    padding: 0.125rem 0.25rem;
+    background: var(--slot);
+    font-size: clamp(0.75rem, 2cqw + 0.4rem, 1.125rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .media__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .media__play:hover,
+  .media__play:focus-visible {
+    background: var(--color-accent);
+  }
+
+  .media__play svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 03 I build it: two large video tiles, two small tiles                */
+  /*                                                                      */
+  /* The two large tiles are the same tile, mirrored: same video size,    */
+  /* same text column, same number of lines in every block.               */
+  /* ------------------------------------------------------------------ */
+
+  .work {
+    display: grid;
+    gap: 3rem;
+    margin-top: 2.5rem;
+  }
+
+  .work-tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--rule);
+  }
+
+  /* The text column measures itself (cqw), so the long project name and the
+     short one are set at the same size and each stays on one line. */
+  .work-tile__text {
+    container-type: inline-size;
+  }
+
+  .work-tile__name {
+    /* The capitals start exactly at the top edge of the column. */
+    margin: -0.096em 0 0;
+    font-size: clamp(2.5rem, 11vw, 4.5rem);
+    font-size: min(4.5rem, 100cqw / 7.2);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.9;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+
+  /* Always two lines. */
+  .work-tile__what {
+    max-width: 27rem;
+    margin: 0.75rem 0 0;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  /* The three ownership lines, as ruled rows of equal height. Each line is
+     always two lines of text. */
+  .owned {
+    display: grid;
+    grid-auto-rows: 1fr;
+    margin: 1.25rem 0 1rem;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+    list-style: none;
+  }
+
+  .owned li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 27rem);
+    align-content: center;
+    align-items: baseline;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .owned__idx {
+    color: var(--quiet);
+  }
+
+  /* One per row on a phone, two per row from tablet width. In a row of two
+     the tiles have the same height and the tags sit on the same line. */
+  .work-small {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--rule);
+  }
+
+  .small-tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0.875rem;
+  }
+
+  .small-tile__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .small-tile__what {
+    color: var(--quiet);
+  }
+
+  .small-tile__name {
+    margin: 0.5rem 0 0;
+    font-size: clamp(1.625rem, 7vw, 2.5rem);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.92;
+    white-space: nowrap;
+  }
+
+  /* Always three lines. */
+  .small-tile__owned {
+    max-width: 17rem;
+    margin: 0.5rem 0 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .small-tile__text .tags {
+    margin-top: auto;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 04 Support: a row of three facts, then eight ways of working         */
+  /* ------------------------------------------------------------------ */
+
+  /* Three facts. Phone: one per row, number on the left. Wider: one row of
+     three equal columns. The number takes the accent. */
+  .facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 2.5rem 0 0;
+    border-top: 2px solid var(--rule);
+  }
+
+  .fact {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+    padding: 1rem 0 1.125rem;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  /* The number and its unit sit in the fact's own grid. */
+  .fact dt {
+    display: contents;
+  }
+
+  .fact__value {
+    grid-row: 1 / span 2;
+    /* Pulls the numeral's own side space back, so its edge sits on the
+       same line as the words under it. */
+    margin-left: -0.02em;
+    color: var(--color-accent);
+    font-size: 6.5rem;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.8;
+  }
+
+  .fact__unit {
+    align-self: end;
+    font-size: 2rem;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Always two lines. */
+  .fact__caption {
+    align-self: start;
+    max-width: 15rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  /* Eight equal cells divided by thin lines: icon, two-word label, one note. */
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 2.5rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--hair);
+    border-left: 1px solid var(--hair);
+    list-style: none;
+  }
+
+  .way {
+    display: flex;
+    flex-direction: column;
+    min-height: 11rem;
+    padding: 0.75rem 0.75rem 0.875rem;
+    border-right: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .way svg {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .way__label {
+    margin: auto 0 0;
+    padding-top: 1rem;
+    font-size: clamp(1.5rem, 6.4vw, 2.25rem);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.92;
+    text-transform: uppercase;
+  }
+
+  .way__label span {
+    display: block;
+  }
+
+  /* Two lines in every cell on a phone, one line from tablet width. */
+  .way__note {
+    max-width: 8.5rem;
+    min-height: 2.6em;
+    margin: 0.5rem 0 0;
+    color: var(--quiet);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 40rem) {
+    .chapter-intro {
+      max-width: 30rem;
+    }
+
+    .work-small {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    /* One row of three equal columns: number, unit, caption stacked in
+       each. The dividing lines sit in the middle of the gaps, so all three
+       columns have exactly the same width. */
+    .facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 2rem;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .fact {
+      display: block;
+      padding: 1.5rem 0 2rem;
+      border-bottom: 0;
+    }
+
+    .fact + .fact::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -1rem;
+      width: 1px;
+      background: var(--hair);
+    }
+
+    .fact__value {
+      display: block;
+      font-size: clamp(7rem, 17vw, 13rem);
+    }
+
+    .fact__unit {
+      display: block;
+      margin-top: 0.75rem;
+      font-size: clamp(1.75rem, 3.6vw, 3rem);
+    }
+
+    .fact__caption {
+      margin-top: 0.75rem;
+    }
+
+    .way {
+      padding: 1.125rem;
+    }
+
+    .way__note {
+      max-width: none;
+      min-height: 0;
+    }
+  }
+
+  /* Tablet: the video on top. Under it, name, description and tags on the
+     left, the three lines on the right, both columns the same height. */
+  @media (min-width: 48rem) {
+    /* Not earlier: the three columns are too narrow before this width for
+       "French (comprehension)." to stay on one line at this size. */
+    .fact__caption {
+      font-size: 1rem;
+    }
+
+    .work-tile__text {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        'name owned'
+        'what owned'
+        'tags owned';
+      column-gap: 2rem;
+    }
+
+    .work-tile__name {
+      grid-area: name;
+      font-size: min(4.5rem, (50cqw - 1rem) / 7.2);
+    }
+
+    .work-tile__what {
+      grid-area: what;
+    }
+
+    .work-tile__text .owned {
+      grid-area: owned;
+      margin: 0;
+    }
+
+    .work-tile__text .tags {
+      grid-area: tags;
+      align-self: end;
+      margin-top: 1rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .chapter {
+      padding: 6rem 2rem 7rem;
+    }
+
+    /* The intro starts on the same line as the right-hand column of the
+       blocks under it. */
+    .chapter-intro {
+      max-width: 29rem;
+      margin-top: 2rem;
+      margin-left: calc(50% + 1rem);
+    }
+
+    .work {
+      gap: 4rem;
+      margin-top: 4rem;
+    }
+
+    .work-tile {
+      padding-top: 1.5rem;
+    }
+
+    .work-small {
+      gap: 2.5rem;
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+    }
+
+    .facts,
+    .ways {
+      margin-top: 4rem;
+    }
+
+    .facts {
+      column-gap: 2.5rem;
+    }
+
+    .fact + .fact::before {
+      left: -1.25rem;
+    }
+
+    .ways {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .way {
+      min-height: 15rem;
+    }
+
+    .way svg {
+      width: 3rem;
+      height: 3rem;
+    }
+  }
+
+  /* Desktop: video on one side, text on the other, and the second tile is
+     the exact mirror of the first. The text column is as tall as the video:
+     the name starts on the video's top edge, the tags end on its bottom
+     edge, and the three rows share the space between. */
+  @media (min-width: 80rem) {
+    .work-tile {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 2.5rem;
+    }
+
+    .work-tile--flip {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    .chapter-intro {
+      max-width: 30rem;
+      margin-left: calc((100% - 2.5rem) * 7 / 12 + 2.5rem);
+    }
+
+    .work-tile--flip .work-tile__media {
+      order: 2;
+    }
+
+    .work-tile__media {
+      align-self: start;
+    }
+
+    .work-tile__text {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas:
+        'name'
+        'what'
+        'owned'
+        'tags';
+    }
+
+    .work-tile__name {
+      font-size: min(4.5rem, 100cqw / 7.2);
+    }
+
+    .work-tile__text .owned {
+      margin: 1rem 0 0.75rem;
+    }
+
+    .work-tile__text .tags {
+      margin-top: 0;
+    }
+
+    /* Small tiles: picture left, text right. The label starts on the
+       picture's top edge and the tag ends on its bottom edge. */
+    .small-tile {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto;
+      gap: 1.25rem;
+    }
+
+    .small-tile__what {
+      margin-top: calc(-1 * var(--trim-top));
+    }
+
+    .way {
+      padding: 1.5rem;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Track: one line with square stops. It draws the timeline (02), the   */
+  /* pipeline (06) and the four steps (07). It runs down the page on a    */
+  /* phone and across it on wide screens. The last stop takes the accent. */
+  /* ------------------------------------------------------------------ */
+
+  .track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .track__stop {
+    position: relative;
+    padding: 0 0 1.75rem 1.375rem;
+    border-left: 2px solid var(--rule);
+  }
+
+  /* The square sits centered on the line. */
+  .track__stop::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -0.375rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--rule);
+  }
+
+  /* Down the page, the line ends at the last stop. */
+  .track__stop:last-child {
+    padding-bottom: 0;
+    border-left-color: transparent;
+  }
+
+  .track__stop:last-child::before {
+    background: var(--color-accent);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 02 The path: three stops, a big mark and one line each               */
+  /* ------------------------------------------------------------------ */
+
+  .timeline__mark {
+    /* The capitals start level with the top of the square. */
+    margin: -0.071em 0 0;
+    font-size: 4.5rem;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.85;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Always one line. */
+  .timeline__line {
+    margin: 0.75rem 0 0;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 05 Hear me: one large player                                         */
+  /* ------------------------------------------------------------------ */
+
+  .player {
+    display: grid;
+    gap: 0.875rem;
+    margin-top: 2.5rem;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 06 Beyond the job: the big card with its pipeline, then four cards   */
+  /* ------------------------------------------------------------------ */
+
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--rule);
+  }
+
+  /* Measures itself, so the name always fits on one line. */
+  .feature__title {
+    container-type: inline-size;
+  }
+
+  .feature__label {
+    color: var(--quiet);
+  }
+
+  .feature__name {
+    margin: 0.75rem 0 0;
+    font-size: min(4.5rem, 100cqw / 7.35);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.9;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+
+  /* Always three lines. */
+  .feature__what {
+    max-width: 27rem;
+    margin: 0.75rem 0 0;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .feature .track {
+    margin-top: 2rem;
+  }
+
+  .feature .tags {
+    margin-top: 1.75rem;
+  }
+
+  /* The pipeline: eleven stops, a number and one word each. */
+  .track--pipeline .track__stop {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-bottom: 1.125rem;
+  }
+
+  .track--pipeline .track__stop:last-child {
+    padding-bottom: 0;
+  }
+
+  .pipeline__num {
+    color: var(--quiet);
+  }
+
+  .pipeline__word {
+    /* Trimmed to its capitals, so each word starts level with its square. */
+    margin: calc(-1 * var(--trim-top)) 0 calc(-1 * var(--trim-bottom));
+    font-size: 1.75rem;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Four equal cards divided by thin lines: label, two-word name, one text
+     of three lines. */
+  .cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 3rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--hair);
+    border-left: 1px solid var(--hair);
+    list-style: none;
+  }
+
+  .card {
+    padding: 1rem 1rem 1.25rem;
+    border-right: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .card__label {
+    color: var(--quiet);
+  }
+
+  .card__name {
+    margin: 1.75rem 0 0;
+    font-size: 2.25rem;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.92;
+    text-transform: uppercase;
+  }
+
+  .card__name span {
+    display: block;
+  }
+
+  .card__text {
+    max-width: 16rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 07 I work with AI every day: four steps, then the videos             */
+  /* ------------------------------------------------------------------ */
+
+  .track--flow .track__stop {
+    padding-bottom: 2rem;
+  }
+
+  .track--flow .track__stop:last-child {
+    padding-bottom: 0;
+  }
+
+  .flow__num {
+    display: block;
+    margin-top: calc(-1 * var(--trim-top));
+    color: var(--quiet);
+  }
+
+  .flow__label {
+    margin: 0.625rem 0 0;
+    font-size: 2.5rem;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.92;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Always two lines. */
+  .flow__line {
+    max-width: 17rem;
+    margin: 0.625rem 0 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--rule);
+  }
+
+  .gallery__title {
+    margin: 0;
+    font-size: clamp(1.625rem, 7vw, 2.5rem);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.92;
+    white-space: nowrap;
+  }
+
+  /* Always three lines. */
+  .gallery__text {
+    max-width: 17rem;
+    margin: 0.625rem 0 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  /* Four equal upright videos: two per row on a phone, four from tablet. */
+  .gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 08 Contact: the address as the visual, then three equal links        */
+  /* ------------------------------------------------------------------ */
+
+  /* Sized to run the full width of the column on one line. The address is
+     8.505 times as wide as its type size, so the column is divided by 8.7. */
+  .contact__email {
+    display: block;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--rule);
+    font-size: calc((100vw - 2rem) / 8.7);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 1;
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+
+  .contact__email:hover,
+  .contact__email:focus-visible {
+    color: var(--color-accent);
+  }
+
+  .contact__links {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin-top: 1.5rem;
+    border: 1.5px solid var(--rule);
+  }
+
+  .contact__links .btn {
+    height: 3.5rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-left: 1.5px solid var(--rule);
+  }
+
+  .contact__links .btn:first-child {
+    border-left: 0;
+  }
+
+  .contact__links .btn:hover,
+  .contact__links .btn:focus-visible {
+    border-color: var(--rule);
+  }
+
+  .contact__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3.5rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--hair);
+    color: var(--quiet);
+    font-size: 0.6875rem;
+  }
+
+  @media (min-width: 40rem) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card {
+      padding: 1.125rem 1.125rem 1.5rem;
+    }
+
+    .card__name {
+      font-size: 2.5rem;
+    }
+
+    /* Each step: number and name on the left, its line on the right. */
+    .track--flow .track__stop {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+      column-gap: 2rem;
+    }
+
+    .flow__line {
+      margin: 0;
+    }
+
+    .gallery__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Tablet: the text of the big card on the left, its pipeline on the right. */
+  @media (min-width: 48rem) {
+    .feature {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        'head track'
+        'tags track';
+      column-gap: 2rem;
+    }
+
+    .feature__head {
+      grid-area: head;
+    }
+
+    .feature .track {
+      grid-area: track;
+      margin-top: 0;
+    }
+
+    .feature .tags {
+      grid-area: tags;
+      align-self: end;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .track,
+    .player,
+    .feature {
+      margin-top: 4rem;
+    }
+
+    .feature .track {
+      margin-top: 0;
+    }
+
+    .feature {
+      padding-top: 1.5rem;
+    }
+
+    /* The timeline runs across: three equal columns under one line. */
+    .track--timeline {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .track--timeline .track__stop {
+      padding: 1.75rem 1rem 0 0;
+      border-top: 2px solid var(--rule);
+      border-left: 0;
+    }
+
+    .track--timeline .track__stop::before {
+      top: -0.375rem;
+      left: 0;
+    }
+
+    /* Sized from the longest mark: eight characters ("5+ YEARS") give 7rem at
+       most, and a count with two digits gets smaller by itself. */
+    .timeline__mark {
+      font-size: calc(min(56rem, (100vw - 4rem) / 1.45) / var(--mark-chars, 8));
+    }
+
+    .timeline__line {
+      margin-top: 1rem;
+    }
+
+    .cards {
+      margin-top: 4rem;
+    }
+
+    /* Text on the left, the four videos on the right. */
+    .gallery {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 2.5rem;
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+    }
+
+    .contact__email {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      font-size: min((100vw - 4rem) / 8.7, 9.375rem);
+    }
+
+    .contact__foot {
+      margin-top: 5rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    /* The big card: name left, description right, then the pipeline
+       across the full width. */
+    .feature {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-template-areas:
+        'head'
+        'track'
+        'tags';
+    }
+
+    .feature__head {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      column-gap: 2.5rem;
+    }
+
+    .feature__what {
+      margin: 0;
+    }
+
+    .feature .track {
+      margin-top: 3.5rem;
+    }
+
+    .feature .tags {
+      align-self: auto;
+      margin-top: 2rem;
+    }
+
+    .track--flow {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .track--pipeline {
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+    }
+
+    .track--flow .track__stop,
+    .track--pipeline .track__stop {
+      display: block;
+      border-top: 2px solid var(--rule);
+      border-left: 0;
+    }
+
+    .track--flow .track__stop {
+      padding: 1.75rem 1rem 0 0;
+    }
+
+    .track--pipeline .track__stop {
+      padding: 1.25rem 0.5rem 0 0;
+    }
+
+    .track--flow .track__stop::before,
+    .track--pipeline .track__stop::before {
+      top: -0.375rem;
+      left: 0;
+    }
+
+    .flow__label {
+      font-size: 2.75rem;
+    }
+
+    .flow__line {
+      margin-top: 0.75rem;
+    }
+
+    .pipeline__num,
+    .pipeline__word {
+      display: block;
+    }
+
+    .pipeline__word {
+      margin: 0.625rem 0 0;
+      font-size: min(1.0625rem, 1.25vw);
+    }
+
+    /* The videos start on the line of the second step above them. */
+    .gallery {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+      gap: 0;
+    }
+
+    .gallery__head {
+      padding-right: 1rem;
+    }
+
+    .gallery__grid {
+      gap: 1rem;
+    }
+
+    .cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .card {
+      padding: 1.25rem 1.25rem 1.75rem;
+    }
+
+    .card__name {
+      margin-top: 2.5rem;
+    }
+  }
+}
