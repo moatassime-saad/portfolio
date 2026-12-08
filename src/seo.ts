@@ -10,9 +10,6 @@ const escape = (text: string) =>
 
 const absolute = (path: string) => new URL(path, seo.siteUrl).href
 
-/** A file the browser should start fetching before it has read the styles. */
-export type Preload = { href: string; as: 'font' | 'image'; type: string }
-
 /* The facts about me, in the format search engines read (schema.org). */
 function structuredData(builtAt: string) {
   return {
@@ -43,7 +40,8 @@ function structuredData(builtAt: string) {
   }
 }
 
-export function headTags(builtAt: string, preload: Preload[] = []): string {
+/* "early" holds ready-made tags for files the browser should fetch first. */
+export function headTags(builtAt: string, early: string[] = []): string {
   const image = absolute(seo.image.src)
   const tags = [
     `<title>${escape(seo.title)}</title>`,
@@ -72,11 +70,7 @@ export function headTags(builtAt: string, preload: Preload[] = []): string {
     `<meta name="twitter:image" content="${image}" />`,
     `<meta name="twitter:image:alt" content="${escape(seo.image.alt)}" />`,
 
-    ...preload.map(
-      (file) =>
-        `<link rel="preload" href="${file.href}" as="${file.as}" type="${file.type}"` +
-        (file.as === 'font' ? ' crossorigin />' : ' fetchpriority="high" />'),
-    ),
+    ...early,
 
     // "<" is written as a code so nothing in the text can close the script tag.
     `<script type="application/ld+json">${JSON.stringify(structuredData(builtAt)).replace(/</g, '\\u003c')}</script>`,

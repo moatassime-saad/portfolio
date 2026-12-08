@@ -5,7 +5,7 @@ Two static sites in one repository and one Docker image:
 - **[saad.moatassime.com](https://saad.moatassime.com)**: the portfolio of Moatassime Saad, Tech Lead & Software Architect.
 - **[moatassime.com](https://moatassime.com)**: the entry page, one card per person.
 
-Built with Vite, React, TypeScript and Tailwind CSS v4. The portfolio is pre-rendered to static HTML at build time; the entry page is plain HTML and CSS with no script.
+Built with Vite, TypeScript and Tailwind CSS v4. React draws the portfolio into static HTML when the site is built and is never sent to the browser: each page is one HTML file with its styles inside. The entry page is plain HTML and CSS with no script.
 
 ## Where things are
 
@@ -16,10 +16,11 @@ Built with Vite, React, TypeScript and Tailwind CSS v4. The portfolio is pre-ren
 | `src/seo.ts` | Builds the head tags, `robots.txt` and the sitemap from `content.ts`. |
 | `home/` | The entry page: `index.html`, `home.css` and its own `public/` folder. |
 | `public/` | Files served as they are: media, icons, the link preview image, the 404 page. |
-| `scripts/images.mjs` | Writes a small WebP copy of every picture in `public/media`. |
-| `scripts/prerender.mjs` | Draws the portfolio into static HTML after the build. |
-| `docker/` | Nginx inside the container, and the dev entrypoint. |
-| `deploy/` | What runs on the server: its Nginx site file and the deploy script. |
+| `scripts/images.mjs` | Writes small WebP copies of every picture in `public/media`. |
+| `scripts/prerender.mjs` | Last build step: draws the portfolio into static HTML and puts each page's styles inside the page. |
+| `Dockerfile`, `docker-compose.yml` | One container: Nginx with both sites inside. |
+| `nginx/site.conf` | Nginx inside the container. |
+| `nginx/host.conf` | The server's own Nginx, in front of the container. Set up once. |
 
 ## Run locally
 
@@ -29,25 +30,17 @@ npm run dev        # the portfolio, http://localhost:5173
 npm run dev:home   # the entry page, http://localhost:5177
 ```
 
-Or in Docker, with both servers and hot reload:
-
-```sh
-docker compose up
-```
-
 ## Build
 
 ```sh
 npm run build      # type check, build both sites, pre-render: dist/saad and dist/home
-npm run preview    # serve dist/saad
 ```
 
-To try the production image on your machine:
+To see exactly what the server runs:
 
 ```sh
-docker build --target production -t portfolio-local:test .
-IMAGE_NAME=portfolio-local IMAGE_TAG=test docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-# http://saad.localhost:8090 and http://home.localhost:8090
+docker compose up --build -d
+# http://localhost:8090 (the portfolio) and http://home.localhost:8090 (the entry page)
 ```
 
 ## Changing content
@@ -60,12 +53,8 @@ IMAGE_NAME=portfolio-local IMAGE_TAG=test docker compose -f docker-compose.yml -
 
 ## Deploy
 
-Every push to `main` deploys (`.github/workflows/deploy.yml`):
+Every push to `main` deploys (`.github/workflows/deploy.yml`): GitHub Actions builds the image, sends it to the server over SSH and starts it with `docker compose up -d`. Nothing else runs on the server.
 
-1. GitHub Actions builds the image and pushes it to GitHub Container Registry.
-2. It connects to the server over SSH, pulls the image and swaps the container (`deploy/remote-deploy.sh`).
-3. The script installs `deploy/nginx/host.conf` into the server's Nginx, tests it before reloading, and checks that both sites answer.
-
-The container listens on `127.0.0.1:8090`. The server's Nginx sends `saad.moatassime.com` and `moatassime.com` to it, and sends every name that has no site of its own to `https://moatassime.com/`. Cloudflare in front provides HTTPS.
+The container listens on `127.0.0.1:8090`. The server's Nginx (`nginx/host.conf`) sends `saad.moatassime.com` and `moatassime.com` to it, and sends every name that has no site of its own to `https://moatassime.com/`. Cloudflare in front provides HTTPS.
 
 Repository secrets: `SERVER_HOST`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`.

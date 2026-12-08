@@ -1,13 +1,10 @@
 import { support } from '../content'
-import { withYears } from '../lib/text'
-import { fullYearsSince, useCurrentMonth } from '../lib/time'
 import { Chapter, StackedWords } from './Chapter'
 import { WayIcon } from './WayIcon'
+import { WithYears } from './Years'
 
 /* 04 Support: a row of three facts, then the eight ways of working. */
 export function Support() {
-  const month = useCurrentMonth()
-
   return (
     <Chapter
       id={support.id}
@@ -21,7 +18,7 @@ export function Support() {
           <div className="fact" key={fact.unit}>
             <dt>
               <span className="fact__value">
-                {fact.since ? withYears(fact.value, fullYearsSince(fact.since, month)) : fact.value}
+                {fact.since ? <WithYears text={fact.value} since={fact.since} /> : fact.value}
               </span>
               <span className="fact__unit">{fact.unit}</span>
             </dt>

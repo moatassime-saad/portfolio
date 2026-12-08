@@ -1,26 +1,19 @@
-# =============================================================================
-# Moatassime sites - Docker Compose Configuration
-# Local:      docker compose up
-# Production: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-# =============================================================================
-
-# Explicit project name so container/network/image/volume names are
-# "moatassime-portfolio-*" regardless of the folder name, and never collide
-# with the other projects on the same host.
+# One container: Nginx with both sites inside.
+#
+# On your machine:  docker compose up --build -d
+#   http://localhost:8090        the portfolio
+#   http://home.localhost:8090   the entry page
+#
+# The server runs this same file. The image is built by GitHub Actions and
+# sent over (.github/workflows/deploy.yml); the server's own Nginx passes
+# visitors on to port 8090 (nginx/host.conf).
 name: moatassime-portfolio
 
 services:
-  # ---------------------------------------------------------------------------
-  # The two sites (Vite dev servers locally, Nginx with static files in prod)
-  # ---------------------------------------------------------------------------
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: ${BUILD_TARGET:-development}
+    build: .
+    image: portfolio:latest
     container_name: moatassime_portfolio
     restart: unless-stopped
-    # No ports and no volumes here on purpose. Anything mounted in the base
-    # file also lands in production, where a bind mount over the image's files
-    # would hide the built sites. Dev ports and mounts live in the override
-    # file, production ones in docker-compose.prod.yml.
+    ports:
+      - "127.0.0.1:8090:80"

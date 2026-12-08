@@ -1,16 +1,16 @@
 import { hero } from '../content'
 import type { Action } from '../content'
-import { webpOf } from '../lib/images'
+import { heroPhotoSizes, versioned, webpSet } from '../lib/images'
 
-/* The small WebP copy for browsers that read it, the original for the rest. */
+/* The small WebP copies for browsers that read them, the original for the rest. */
 export function HeroPhoto() {
   const { photo } = hero
-  const webp = webpOf(photo.src)
+  const webp = webpSet(photo.src, photo.width)
   return (
     <picture>
-      {webp && <source srcSet={webp} type="image/webp" />}
+      {webp && <source srcSet={webp} sizes={heroPhotoSizes} type="image/webp" />}
       <img
-        src={photo.src}
+        src={versioned(photo.src)}
         alt={photo.alt}
         width={photo.width}
         height={photo.height}

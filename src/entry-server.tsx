@@ -1,29 +1,19 @@
-import { StrictMode } from 'react'
-import { renderToString } from 'react-dom/server'
+import { renderToStaticMarkup } from 'react-dom/server'
 import App from './App.tsx'
-import { hero } from './content'
-import { webpOf } from './lib/images'
+import { heroPhotoPreload } from './lib/images'
 import { headTags, robotsTxt, sitemapXml } from './seo'
-import type { Preload } from './seo'
 
 /*
- * Used only while building: scripts/prerender.mjs calls this to draw the page
- * into static HTML, so visitors and search engines get the full page at once.
+ * React draws the page here, into plain HTML, and never reaches the browser.
+ * Called by scripts/prerender.mjs when the site is built, and by the dev
+ * server on every page load (vite.config.ts).
+ * "early" holds tags for files the browser should fetch first (the font).
  */
-export function prerender(fonts: Preload[]) {
-  const photo = webpOf(hero.photo.src)
-  const preload: Preload[] = [
-    ...fonts,
-    ...(photo ? [{ href: photo, as: 'image' as const, type: 'image/webp' }] : []),
-  ]
-
+export function prerender(early: string[] = []) {
+  const photo = heroPhotoPreload()
   return {
-    app: renderToString(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    ),
-    head: headTags(__BUILT_AT__, preload),
+    app: renderToStaticMarkup(<App />),
+    head: headTags(__BUILT_AT__, [...early, ...(photo ? [photo] : [])]),
     robots: robotsTxt(),
     sitemap: sitemapXml(__BUILT_AT__),
   }
