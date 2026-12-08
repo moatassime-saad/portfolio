@@ -1,4 +1,4 @@
-@import '@fontsource-variable/archivo/wdth.css';
+@import '../src/font.css';
 
 /*
  * The entry page of moatassime.com. Same look as the portfolio: one grotesque
@@ -30,7 +30,7 @@ body {
   margin: 0;
   background: var(--ink);
   color: var(--ink);
-  font-family: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: 'Archivo Variable', 'Archivo Fallback', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

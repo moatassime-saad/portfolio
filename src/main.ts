@@ -1,4 +1,4 @@
-import '@fontsource-variable/archivo/wdth.css'
+import './font.css'
 import './styles.css'
 import { yearsSince } from './lib/time'
 

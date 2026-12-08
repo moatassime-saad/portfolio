@@ -1,0 +1,52 @@
+/* The one font of both sites, self-hosted. */
+@import '@fontsource-variable/archivo/wdth.css';
+
+/*
+ * What a browser shows for the short moment before Archivo arrives: Arial,
+ * set to take the same room as Archivo. Lines break at the same words and
+ * stand at the same height, so nothing on the page moves when the real font
+ * comes in. The numbers are Archivo's own measures: it rises 87.8% and drops
+ * 21% of its size.
+ */
+@font-face {
+  font-family: 'Archivo Fallback';
+  font-weight: 100 500;
+  src: local('Arial'), local('ArialMT'), local('Roboto');
+  ascent-override: 87.8%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold');
+  ascent-override: 87.8%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+
+/* The condensed cut (font-stretch: 62%), which is narrower than Arial Bold:
+   72% of its width at the heaviest weight, 69% below it. The overrides count
+   from the reduced size, so they are the same measures divided by it. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  font-weight: 900;
+  font-stretch: 62%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 72%;
+  ascent-override: 122%;
+  descent-override: 29.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Fallback';
+  font-weight: 100 800;
+  font-stretch: 62%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 69%;
+  ascent-override: 127.2%;
+  descent-override: 30.4%;
+  line-gap-override: 0%;
+}
