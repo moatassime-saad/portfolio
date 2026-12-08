@@ -55,6 +55,6 @@ docker compose up --build -d
 
 Every push to `main` deploys (`.github/workflows/deploy.yml`): GitHub Actions builds the image, sends it to the server over SSH and starts it with `docker compose up -d`. Nothing else runs on the server.
 
-The container listens on `127.0.0.1:8090`. The server's Nginx (`nginx/host.conf`) sends `saad.moatassime.com` and `moatassime.com` to it, and sends every name that has no site of its own to `https://moatassime.com/`. Cloudflare in front provides HTTPS.
+The container listens on `127.0.0.1:8090`. The server's Nginx (`nginx/host.conf`) sends `saad.moatassime.com` and `moatassime.com` to it, and sends every name that has no site of its own to `https://www.moatassime.com/` (Cloudflare needs a proxied wildcard record `*` pointing at the server for those names to arrive). Cloudflare in front provides HTTPS.
 
 Repository secrets: `SERVER_HOST`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`.
