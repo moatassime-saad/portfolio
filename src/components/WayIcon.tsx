@@ -1,7 +1,27 @@
 import type { WayIcon as WayIconName } from '../content'
 
-/* Line icons for chapter 04, drawn on a 24 grid with square corners. */
+/* Line icons for the two grids of eight cells (chapters 02 and 06), drawn on
+   a 24 grid with square corners. */
 const paths: Record<WayIconName, string> = {
+  // 02 What I can build for you
+  // Connected boxes
+  operations: 'M8 2h8v6H8z M12 8v4 M5 16v-4h14v4 M2 16h6v6H2z M16 16h6v6h-6z',
+  // Plug
+  integrations: 'M9 2v5 M15 2v5 M6 7h12v6l-3 3H9l-3-3z M12 16v6',
+  // Lightning bolt
+  automation: 'M13 2 5 13h6l-1 9 9-12h-6z',
+  // Code brackets
+  api: 'M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18',
+  // Admin screen with a side menu
+  tools: 'M2 4h20v16H2z M2 9h20 M8 9v11 M11 13h8 M11 16h5',
+  // Live signal
+  realtime: 'M2 12h4l3-7 5 14 3-7h5',
+  // Phone
+  mobile: 'M7 2h10v20H7z M10.5 18.5h3',
+  // Arrow out
+  project: 'M6 18 18 6 M8 6h10v10',
+
+  // 06 Support
   // Camera
   call: 'M2 6h13v12H2z M15 10.5 22 7v10l-7-3.5',
   // Screen with a cursor

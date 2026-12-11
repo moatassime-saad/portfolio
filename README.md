@@ -46,7 +46,7 @@ docker compose up --build -d
 ## Changing content
 
 - **Text:** edit `src/content.ts`.
-- **A picture or video:** put the file in `public/media` and set its `file` in the media list of `src/content.ts`. Until then the page shows a labelled placeholder.
+- **A picture or video:** put the file in `public/media` and set its `file` in the media list of `src/content.ts`. Until then the page shows a labelled placeholder. A video also takes a `poster` (the still shown before play) and can take `small`, a lighter copy that phones and slow connections play.
 - **The CV:** put the file at `public/cv.pdf`. The CV links appear by themselves once it is there.
 - **The hero photo:** replace `public/media/Saad_Hero_Cutout.png`, keeping the name.
 - **Search results and link previews:** edit `seo` in `src/content.ts`. The preview picture is `public/og.png` (1200 by 630).

@@ -1,18 +1,12 @@
 import { support } from '../content'
-import { Chapter, StackedWords } from './Chapter'
-import { WayIcon } from './WayIcon'
+import { Chapter } from './Chapter'
+import { Ways } from './Ways'
 import { WithYears } from './Years'
 
-/* 04 Support: a row of three facts, then the eight ways of working. */
+/* 06 Support: a row of three facts, then the eight ways of working. */
 export function Support() {
   return (
-    <Chapter
-      id={support.id}
-      number={support.chapter}
-      headline={support.headline}
-      intro={support.intro}
-      dark
-    >
+    <Chapter id={support.id} number={support.chapter} headline={support.headline} intro={support.intro}>
       <dl className="facts">
         {support.facts.map((fact) => (
           <div className="fact" key={fact.unit}>
@@ -27,17 +21,7 @@ export function Support() {
         ))}
       </dl>
 
-      <ul className="ways">
-        {support.ways.map((way) => (
-          <li className="way" key={way.label}>
-            <WayIcon name={way.icon} />
-            <h3 className="way__label">
-              <StackedWords text={way.label} />
-            </h3>
-            <p className="way__note">{way.note}</p>
-          </li>
-        ))}
-      </ul>
+      <Ways items={support.ways} />
     </Chapter>
   )
 }

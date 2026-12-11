@@ -5,11 +5,11 @@ import { yearsAtBuild } from '../lib/time'
 import { Chapter } from './Chapter'
 import { WithYears } from './Years'
 
-/* 02 The path: three stops on one line. The last one counts the years. */
+/* 05 The path: four stops on one line. The last one counts the years. */
 export function Timeline() {
   const years = yearsAtBuild(timeline.start)
 
-  /* The longest mark sets the size of all three, so a longer count still fits. */
+  /* The longest mark sets the size of all four, so a longer count still fits. */
   const sizing = {
     '--mark-chars': Math.max(...timeline.steps.map((step) => withYears(step.mark, years).length)),
   } as CSSProperties

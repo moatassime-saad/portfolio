@@ -3,7 +3,7 @@ import { pad } from '../lib/text'
 import { Chapter } from './Chapter'
 import { Media } from './Media'
 
-/* 07 I work with AI every day: the four steps, then the videos. */
+/* 08 I work with AI every day: the four steps, then the videos. */
 export function WithAi() {
   const { gallery } = withAi
   return (

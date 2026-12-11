@@ -3,7 +3,7 @@ import { pad } from '../lib/text'
 import { Chapter, Tags } from './Chapter'
 import { Media } from './Media'
 
-/* 03 I build it: two large video tiles (the second mirrors the first), then two small tiles. */
+/* 04 I build it: two large video tiles (the second mirrors the first), then two small tiles. */
 export function Build() {
   return (
     <Chapter id={build.id} number={build.chapter} headline={build.headline} intro={build.intro}>

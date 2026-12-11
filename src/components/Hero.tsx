@@ -45,7 +45,11 @@ export function Hero() {
             <div className="hero__actions">
               <div className="hero__links">
                 {available(hero.actions).map((action) => (
-                  <ActionLink key={action.id} action={action} className="btn" />
+                  <ActionLink
+                    key={action.id}
+                    action={action}
+                    className={action.primary ? 'btn hero__start' : 'btn'}
+                  />
                 ))}
               </div>
               <a className="btn hero__watch" href={hero.watch.href}>

@@ -22,14 +22,27 @@ if (track) {
 }
 
 // A video loads only when its play button is clicked, then plays in place.
+// A phone, a slow connection or a browser set to save data gets the lighter
+// copy of the video, when there is one.
+type Connection = { saveData?: boolean; effectiveType?: string }
+
 document.addEventListener('click', (event) => {
   const button = (event.target as Element).closest<HTMLElement>('[data-video]')
   if (!button) return
+  const frame = button.parentElement!
+  const still = frame.querySelector('img')
+  const network = (navigator as Navigator & { connection?: Connection }).connection
+  const light =
+    matchMedia('(max-width: 48rem)').matches ||
+    network?.saveData === true ||
+    (network?.effectiveType ?? '4g') !== '4g'
+
   const video = document.createElement('video')
-  video.src = button.dataset.video!
-  if (button.dataset.poster) video.poster = button.dataset.poster
+  video.src = (light && button.dataset.videoSmall) || button.dataset.video!
+  // The still already on the screen stays until the first frame is ready.
+  if (still) video.poster = still.currentSrc || still.src
   video.controls = true
   video.autoplay = true
   video.playsInline = true
-  button.parentElement!.replaceChildren(video)
+  frame.replaceChildren(video)
 })

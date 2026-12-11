@@ -2,13 +2,22 @@ import { hearMe } from '../content'
 import { Chapter, Tags } from './Chapter'
 import { Media } from './Media'
 
-/* 05 Hear me: the intro video, as one large player. */
+/* 07 Hear me: the intro video, as one large player, with the music's credit under it. */
 export function HearMe() {
+  const { credit } = hearMe
   return (
-    <Chapter id={hearMe.id} number={hearMe.chapter} headline={hearMe.headline} intro={hearMe.intro}>
+    <Chapter id={hearMe.id} number={hearMe.chapter} headline={hearMe.headline} intro={hearMe.intro} dark>
       <div className="player">
         <Media id={hearMe.media} />
-        <Tags tags={hearMe.tags} />
+        <div className="player__foot">
+          <Tags tags={hearMe.tags} />
+          <p className="player__credit">
+            {credit.text}{' '}
+            <a href={credit.license.href} target="_blank" rel="noreferrer">
+              {credit.license.label}
+            </a>
+          </p>
+        </div>
       </div>
     </Chapter>
   )

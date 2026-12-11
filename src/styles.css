@@ -42,7 +42,7 @@
     outline-offset: 3px;
   }
 
-  /* The "Watch 60 seconds" button glides to the video, unless the visitor
+  /* The "Watch 77 seconds" button glides to the video, unless the visitor
      asked for less motion. */
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -275,9 +275,9 @@
     border-top: 1px solid var(--color-ink);
   }
 
-  /* Three equal links in one ruled row, then the video button. */
-  /* Equal cells, however many links there are (the CV shows only once its
-     file exists). */
+  /* One ruled row of links, then the video button. The main button is
+     filled and takes two shares of the row, every other link takes one,
+     however many there are (the CV shows only once its file exists). */
   .hero__links {
     display: grid;
     grid-auto-flow: column;
@@ -285,10 +285,13 @@
     border: 1.5px solid var(--color-ink);
   }
 
+  /* The labels get a little smaller on the narrowest phones, so three
+     buttons still fit in the row. */
   .hero__links .btn {
     padding: 0 0.25rem;
     border: 0;
     border-left: 1.5px solid var(--color-ink);
+    font-size: clamp(0.6875rem, 3.4vw, 0.8125rem);
   }
 
   .hero__links .btn:first-child {
@@ -300,12 +303,15 @@
     border-color: var(--color-ink);
   }
 
+  .hero__start {
+    grid-column: span 2;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
   .hero__watch {
     width: 100%;
     margin-top: 0.5rem;
-    background: var(--color-ink);
-    border-color: var(--color-ink);
-    color: var(--color-paper);
   }
 
   .hero__ground {
@@ -477,6 +483,7 @@
     --hair: #d2d2d2; /* thin lines */
     --quiet: var(--color-smoke); /* grey text and tags */
     --slot: #ededed; /* placeholder fill */
+    --ground: var(--color-paper); /* the chapter's own background */
 
     padding: 3.5rem 1rem 4.5rem;
     background: var(--color-paper);
@@ -488,6 +495,7 @@
     --hair: #3a3a3a;
     --quiet: var(--color-fog);
     --slot: #1d1d1d;
+    --ground: var(--color-ink);
 
     background: var(--color-ink);
     color: var(--color-paper);
@@ -609,8 +617,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 4.5rem;
-    height: 4.5rem;
+    /* Smaller on a small player, so it never hides the still behind it. */
+    width: clamp(3rem, 15cqw, 4.5rem);
+    aspect-ratio: 1;
     background: var(--color-paper);
     color: var(--color-ink);
     transform: translate(-50%, -50%);
@@ -631,7 +640,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 03 I build it: two large video tiles, two small tiles                */
+  /* 04 I build it: two large video tiles, two small tiles                */
   /*                                                                      */
   /* The two large tiles are the same tile, mirrored: same video size,    */
   /* same text column, same number of lines in every block.               */
@@ -758,7 +767,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 04 Support: a row of three facts, then eight ways of working         */
+  /* 06 Support: a row of three facts, then eight ways of working         */
   /* ------------------------------------------------------------------ */
 
   /* Three facts. Phone: one per row, number on the left. Wider: one row of
@@ -818,7 +827,8 @@
     text-wrap: balance;
   }
 
-  /* Eight equal cells divided by thin lines: icon, two-word label, one note. */
+  /* Eight equal cells divided by thin lines: icon, two-word label, one note.
+     Chapter 02 draws its kinds of systems with the same grid. */
   .ways {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -830,12 +840,42 @@
   }
 
   .way {
+    --way-pad: 0.75rem 0.75rem 0.875rem;
+
     display: flex;
     flex-direction: column;
     min-height: 11rem;
-    padding: 0.75rem 0.75rem 0.875rem;
+    padding: var(--way-pad);
     border-right: 1px solid var(--hair);
     border-bottom: 1px solid var(--hair);
+  }
+
+  /* A cell that is a link is the call to action: it takes the accent, and
+     the link fills the whole cell. */
+  .way--link {
+    padding: 0;
+  }
+
+  .way__link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--way-pad);
+    background: var(--color-accent);
+    color: var(--color-ink);
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .way__link:hover,
+  .way__link:focus-visible {
+    background: var(--rule);
+    color: var(--ground);
+  }
+
+  .way__link .way__note {
+    color: inherit;
   }
 
   .way svg {
@@ -846,7 +886,7 @@
   .way__label {
     margin: auto 0 0;
     padding-top: 1rem;
-    font-size: clamp(1.5rem, 6.4vw, 2.25rem);
+    font-size: clamp(1.25rem, 6.4vw, 2.25rem);
     font-weight: 900;
     font-stretch: 62%;
     line-height: 0.92;
@@ -866,6 +906,13 @@
     font-size: 0.8125rem;
     line-height: 1.3;
     text-wrap: balance;
+  }
+
+  /* 02: the integrations already built, as small tags under the grid. */
+  .proof {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
   }
 
   @media (min-width: 40rem) {
@@ -919,7 +966,7 @@
     }
 
     .way {
-      padding: 1.125rem;
+      --way-pad: 1.125rem;
     }
 
     .way__note {
@@ -1022,6 +1069,13 @@
       width: 3rem;
       height: 3rem;
     }
+
+    .proof {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
   }
 
   /* Desktop: video on one side, text on the other, and the second tile is
@@ -1086,13 +1140,13 @@
     }
 
     .way {
-      padding: 1.5rem;
+      --way-pad: 1.5rem;
     }
   }
 
   /* ------------------------------------------------------------------ */
-  /* Track: one line with square stops. It draws the timeline (02), the   */
-  /* pipeline (06) and the four steps (07). It runs down the page on a    */
+  /* Track: one line with square stops. It draws the timeline (05), the   */
+  /* pipeline (03) and the four steps (08). It runs down the page on a    */
   /* phone and across it on wide screens. The last stop takes the accent. */
   /* ------------------------------------------------------------------ */
 
@@ -1132,7 +1186,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 02 The path: three stops, a big mark and one line each               */
+  /* 05 The path: four stops, a big mark and one line each                */
   /* ------------------------------------------------------------------ */
 
   .timeline__mark {
@@ -1146,7 +1200,7 @@
     white-space: nowrap;
   }
 
-  /* Always one line. */
+  /* One line on a phone, two lines when the timeline runs across. */
   .timeline__line {
     margin: 0.75rem 0 0;
     font-size: 1rem;
@@ -1155,7 +1209,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 05 Hear me: one large player                                         */
+  /* 07 Hear me: one large player                                         */
   /* ------------------------------------------------------------------ */
 
   .player {
@@ -1164,8 +1218,34 @@
     margin-top: 2.5rem;
   }
 
+  /* Under the player: the tags, and the credit the music's license asks for. */
+  .player__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem 1.5rem;
+  }
+
+  .player__credit {
+    color: var(--quiet);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .player__credit a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .player__credit a:hover,
+  .player__credit a:focus-visible {
+    color: var(--color-accent);
+  }
+
   /* ------------------------------------------------------------------ */
-  /* 06 Beyond the job: the big card with its pipeline, then four cards   */
+  /* 03 Built for clients: the big card, its pipeline, then four cards    */
   /* ------------------------------------------------------------------ */
 
   .feature {
@@ -1285,7 +1365,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 07 I work with AI every day: four steps, then the videos             */
+  /* 08 I work with AI every day: four steps, then the videos             */
   /* ------------------------------------------------------------------ */
 
   .track--flow .track__stop {
@@ -1361,7 +1441,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 08 Contact: the address as the visual, then three equal links        */
+  /* 09 Contact: the address as the visual, then three equal links        */
   /* ------------------------------------------------------------------ */
 
   /* Sized to run the full width of the column on one line. The address is
@@ -1490,9 +1570,9 @@
       padding-top: 1.5rem;
     }
 
-    /* The timeline runs across: three equal columns under one line. */
+    /* The timeline runs across: four equal columns under one line. */
     .track--timeline {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .track--timeline .track__stop {
@@ -1506,14 +1586,18 @@
       left: 0;
     }
 
-    /* Sized from the longest mark: eight characters ("5+ YEARS") give 7rem at
-       most, and a count with two digits gets smaller by itself. */
+    /* Sized from the longest mark, so it always fits its column: eight
+       characters ("5+ YEARS") give 5rem at most, and a count with two
+       digits gets smaller by itself. */
     .timeline__mark {
-      font-size: calc(min(56rem, (100vw - 4rem) / 1.45) / var(--mark-chars, 8));
+      font-size: calc(min(40rem, (100vw - 4rem) / 2.1) / var(--mark-chars, 8));
     }
 
+    /* Across the page every line takes two lines of text. */
     .timeline__line {
+      max-width: 12.5rem;
       margin-top: 1rem;
+      text-wrap: balance;
     }
 
     .cards {

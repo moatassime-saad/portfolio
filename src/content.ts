@@ -18,22 +18,36 @@ export type MediaItem = {
   description: string
   /** Path under /public. Leave empty until the file exists: the placeholder shows instead. */
   file: string
+  /** Videos only: a lighter copy of the same video, played on phones and slow connections. Path under /public. */
+  small?: string
   /** Videos only: the still shown before play. Path under /public. */
   poster?: string
 }
 
 export type Action = {
-  id: 'email' | 'cv' | 'linkedin' | 'github'
+  id: 'project' | 'cv' | 'linkedin' | 'github'
   label: string
   href: string
   /** Opens in a new tab. */
   external?: boolean
+  /** The main button: drawn filled, and twice as wide as the others. */
+  primary?: boolean
 }
 
 /** A month on the calendar. Year counts on the page are worked out from one. */
 export type YearMonth = { year: number; month: number }
 
 export type WayIcon =
+  // 02 What I can build for you
+  | 'operations'
+  | 'integrations'
+  | 'automation'
+  | 'api'
+  | 'tools'
+  | 'realtime'
+  | 'mobile'
+  | 'project'
+  // 06 Support
   | 'call'
   | 'remote'
   | 'history'
@@ -42,6 +56,13 @@ export type WayIcon =
   | 'training'
   | 'article'
   | 'partner'
+
+/**
+ * One cell of the two grids of eight cells (chapters 02 and 06): an icon, a
+ * two-word label and one short note. A cell with "href" is a link, and is
+ * drawn in the accent color.
+ */
+export type Way = { icon: WayIcon; label: string; note: string; href?: string }
 
 // ---------------------------------------------------------------------------
 // Media list: every picture and video on the site.
@@ -100,10 +121,11 @@ export const media: MediaItem[] = [
     id: 'intro-video',
     type: 'video',
     ratio: '16:9',
-    duration: '60s',
-    description: 'Intro video: me on camera, speaking English',
-    file: '',
-    poster: '',
+    duration: '77s',
+    description: 'Intro video: my own voice, in English, over a marker sketch',
+    file: '/media/hear-me-1080.mp4',
+    small: '/media/hear-me-720.mp4',
+    poster: '/media/hear-me.jpg',
   },
   {
     id: 'ai-video-1',
@@ -152,13 +174,15 @@ export const mediaLabels = {
 // Links
 // ---------------------------------------------------------------------------
 
-// The address is drawn across the full width in chapter 08. Its type size in
+// The address is drawn across the full width in chapter 09. Its type size in
 // styles.css (.contact__email) is fitted to this exact address: if the
 // address changes, that size has to be fitted again.
 const emailAddress = 'saad@moatassime.com'
 
 export const links = {
   email: `mailto:${emailAddress}`,
+  /** The same address, with the subject of the email already filled in. */
+  project: `mailto:${emailAddress}?subject=Project`,
   cv: '/cv.pdf',
   linkedin: 'https://linkedin.com/in/saad-moatassime-688853188',
   github: 'https://github.com/moatassime-saad',
@@ -180,7 +204,7 @@ export const seo = {
   title: 'Moatassime Saad, Tech Lead & Software Architect',
   /** The grey text under it in search results. 155 characters at most. */
   description:
-    "Moatassime Saad, Tech Lead & Software Architect in Morocco. I build SaaS products, and I'm the one customers call when something technical breaks.",
+    'Moatassime Saad, Tech Lead & Software Architect in Morocco. I build the systems a business runs on, from the first call to delivery. Open for projects.',
 
   /** The picture shown when the link is shared. 1200 by 630, in /public. */
   image: {
@@ -213,12 +237,12 @@ export const hero = {
   lastName: 'Saad',
   fullName: 'Moatassime Saad',
   title: 'Tech Lead & Software Architect',
-  line: "I build SaaS products, and I'm the one customers call when something technical breaks.",
+  line: 'I build the systems a business runs on, from the first call to delivery.',
   location: 'Morocco · UTC · Remote',
 
-  /** Switch the "Open to remote roles" label on or off. */
+  /** Switch the "Open for projects" label on or off. */
   openToWork: true,
-  openLabel: 'Open to remote roles',
+  openLabel: 'Open for projects',
 
   /*
    * The cutout. To replace it, overwrite the file and keep the name.
@@ -237,13 +261,14 @@ export const hero = {
     cropLine: 0.72,
   },
 
+  /** The first button opens an email with the subject "Project". */
   actions: [
-    { id: 'email', label: 'Email', href: links.email },
+    { id: 'project', label: 'Start a project', href: links.project, primary: true },
     { id: 'cv', label: 'CV', href: links.cv },
     { id: 'linkedin', label: 'LinkedIn', href: links.linkedin, external: true },
   ] as Action[],
 
-  watch: { label: 'Watch 60 seconds', href: '#hear-me' },
+  watch: { label: 'Watch 77 seconds', href: '#hear-me' },
 }
 
 // ---------------------------------------------------------------------------
@@ -251,50 +276,134 @@ export const hero = {
 // Texts that sit in matching blocks are written to the same length, so they
 // break into the same number of lines and the blocks stay the same size:
 //   - the chapter intros (about 150 characters each)
-//   - 02: the three timeline lines (one line each, 42 characters at most)
-//   - 03: the two "what" lines and the six "owned" lines of the large tiles
-//   - 03: the two "owned" sentences, the two labels and the two tags of the small tiles
-//   - 04: the three fact captions
-//   - 04: the eight notes under the ways (30 characters or so, never longer)
-//   - 06: the four card texts and the four card labels; card names are two words
-//   - 07: the four step lines, and the four video descriptions
+//   - 02 and 06: the notes under the two grids of eight cells (30 characters
+//     or so, never longer); every label is two words
+//   - 03: the four card texts and the four card labels; card names are two words
+//   - 04: the two "what" lines and the six "owned" lines of the large tiles
+//   - 04: the two "owned" sentences, the two labels and the two tags of the small tiles
+//   - 05: the four timeline lines (one line each on a phone, 43 characters at most)
+//   - 06: the three fact captions
+//   - 08: the four step lines, and the four video descriptions
 // When you change one of them, keep it within two or three characters of its
 // partners. The two large tiles must also keep the same number of tags.
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
-// 02 I started as a junior. Three years later I was leading.
+// 02 What I can build for you.
+// Every kind of system named here is backed by a project lower on the page.
 // ---------------------------------------------------------------------------
 
-export const timeline = {
-  id: 'path',
+export const offer = {
+  id: 'offer',
   chapter: '02',
-  headline: 'I started as a junior. Three years later I was leading.',
-
-  /** The month I joined SafeApps. The page counts the full years since then. */
-  start: { year: 2021, month: 10 } as YearMonth,
+  headline: 'What I can build for you.',
 
   /**
-   * The three stops of the timeline: a big mark and one line. {years} is
-   * the count of full years since "start". It goes up by itself every October.
+   * The kinds of systems: an icon, a two-word label, and one short note that
+   * names the proof. The last cell is the call to action: it opens an email
+   * with the subject "Project".
    */
-  steps: [
-    { mark: '2021', line: 'I joined SafeApps as a junior developer.' },
-    { mark: '+3 years', line: 'About three years in, I became tech lead.' },
-    { mark: '{years}+ years', line: 'I lead two engineers and the architecture.' },
+  kinds: [
+    { icon: 'operations', label: 'Operations systems', note: 'A clothing brand and eGrow.com' },
+    { icon: 'integrations', label: 'Third-party integrations', note: 'Chat, stores, payments, carriers' },
+    { icon: 'automation', label: 'AI automation', note: 'An automation engine, AI agents' },
+    { icon: 'api', label: 'Public APIs', note: 'OAuth server and developer portal' },
+    { icon: 'tools', label: 'Internal tools', note: 'Invoicing, admin and moderation' },
+    { icon: 'realtime', label: 'Real-time platforms', note: 'Online multiplayer backgammon' },
+    { icon: 'mobile', label: 'Mobile apps', note: 'The Beloud iOS app, in Flutter' },
+    { icon: 'project', label: 'Your project', note: 'Tell me what your business needs', href: links.project },
+  ] as Way[],
+
+  /** The integrations already built, as one row of small tags under the grid. */
+  integrations: {
+    label: 'Integrations built',
+    tags: [
+      'WhatsApp',
+      'Messenger',
+      'Instagram',
+      'Shopify',
+      'WooCommerce',
+      'Stripe',
+      'PayPal',
+      'Shipping carriers',
+    ],
+  },
+}
+
+// ---------------------------------------------------------------------------
+// 03 Built for clients.
+// ---------------------------------------------------------------------------
+
+export const clients = {
+  id: 'clients',
+  chapter: '03',
+  headline: 'Built for clients.',
+  intro:
+    'I take client projects and work directly with the business owner each time, from the first call to delivery. These are the main ones, and one of my own.',
+
+  /** The big card. "pipeline" is drawn as the diagram, in this order. */
+  feature: {
+    label: 'Clothing brand operations system',
+    name: 'From fabric to profit.',
+    what: 'One system that runs a whole cash on delivery business: production, warehouse, orders, confirmation, carriers and profit.',
+    pipeline: [
+      'Fabric',
+      'Cutting',
+      'Workshops',
+      'Scan',
+      'Shelf',
+      'Order',
+      'Confirmation',
+      'Pickup',
+      'Carrier',
+      'Delivered',
+      'Profit',
+    ],
+    tags: [
+      'Shopify orders',
+      'WhatsApp, Messenger, Instagram',
+      'Order automations',
+      'VoIP calls',
+      'Carrier tracking',
+      'Team accounts',
+    ],
+  },
+
+  /** The four smaller cards. Each name is two words, one per line. */
+  cards: [
+    {
+      label: 'Private client abroad',
+      name: 'Backgammon platform',
+      text: 'Online multiplayer backgammon: real-time play, an operator back office and an integrity monitor.',
+    },
+    {
+      label: 'Company in Morocco',
+      name: 'Invoicing system',
+      text: 'Quotes, purchase orders, delivery notes and invoices, with clients and suppliers, in one system.',
+    },
+    {
+      label: 'Snesia, my own product',
+      name: 'Website builder',
+      text: 'A website builder SaaS in the style of Webflow, designed and built alone, from 2024 to 2025.',
+    },
+    {
+      label: 'Other client projects',
+      name: 'And more.',
+      text: 'Among them, an admin platform for a client’s education marketplace, delivered in one month.',
+    },
   ],
 }
 
 // ---------------------------------------------------------------------------
-// 03 I build it.
+// 04 I build it.
 // ---------------------------------------------------------------------------
 
 export const build = {
   id: 'build',
-  chapter: '03',
+  chapter: '04',
   headline: 'I build it.',
   intro:
-    'Four production systems at SafeApps. I own backend and frontend on each, make the architecture decisions and own code review for two other engineers.',
+    'Four production systems at SafeApps. I own backend and frontend on each, make the architecture decisions, lead the developers and review their pull requests.',
 
   /** The two large video tiles. "tags" are the small grey context tags. */
   large: [
@@ -344,12 +453,37 @@ export const build = {
 }
 
 // ---------------------------------------------------------------------------
-// 04 And I'm the one they call when it breaks.
+// 05 I started as a junior. Four years later I was leading.
+// ---------------------------------------------------------------------------
+
+export const timeline = {
+  id: 'path',
+  chapter: '05',
+  headline: 'I started as a junior. Four years later I was leading.',
+
+  /** The month I joined SafeApps. The page counts the full years since then. */
+  start: { year: 2021, month: 10 } as YearMonth,
+
+  /**
+   * The four stops of the timeline: a big mark and one line. Only 2021 is a
+   * calendar year. {years} is the count of full years since "start". It goes
+   * up by itself every October.
+   */
+  steps: [
+    { mark: '2021', line: 'I joined SafeApps as a junior developer.' },
+    { mark: '+3 years', line: 'By then I was designing the architecture.' },
+    { mark: '+4 years', line: 'About four years in, I became tech lead.' },
+    { mark: '{years}+ years', line: 'I lead the developers and the architecture.' },
+  ],
+}
+
+// ---------------------------------------------------------------------------
+// 06 And I'm the one they call when it breaks.
 // ---------------------------------------------------------------------------
 
 export const support = {
   id: 'support',
-  chapter: '04',
+  chapter: '06',
   headline: 'And I’m the one they call when it breaks.',
   intro:
     'I am the escalation point for the support team. The simple cases stay with them. The technical ones come to me, and I own them until they are resolved.',
@@ -381,95 +515,36 @@ export const support = {
     { icon: 'training', label: 'Team training', note: 'Sessions for the support agents' },
     { icon: 'article', label: 'Help articles', note: 'Public articles and setup guides' },
     { icon: 'partner', label: 'Partner meetings', note: 'With the partner’s own engineers' },
-  ] as { icon: WayIcon; label: string; note: string }[],
+  ] as Way[],
 }
 
 // ---------------------------------------------------------------------------
-// 05 Hear me.
+// 07 Hear me.
 // ---------------------------------------------------------------------------
 
 export const hearMe = {
-  /** The hero's "Watch 60 seconds" button scrolls to this id. */
+  /** The hero's "Watch 77 seconds" button scrolls to this id. */
   id: 'hear-me',
-  chapter: '05',
+  chapter: '07',
   headline: 'Hear me.',
   intro:
-    'This is how I sound on a call: sixty seconds on camera, in English, about what I build and the customers, support agents and partners I work with.',
+    'This is how I sound on a call: 77 seconds of my own voice, in English, over a marker sketch of my path, what I build and how I work with customers.',
   media: 'intro-video',
-  tags: ['60 seconds', 'In English', 'On camera'],
-}
-
-// ---------------------------------------------------------------------------
-// 06 Beyond the job.
-// ---------------------------------------------------------------------------
-
-export const beyond = {
-  id: 'beyond',
-  chapter: '06',
-  headline: 'Beyond the job.',
-  intro:
-    'Beside my job I take freelance projects, and I work directly with the business owner each time, from the first call to delivery. These are the main ones.',
-
-  /** The big card. "pipeline" is drawn as the diagram, in this order. */
-  feature: {
-    label: 'Clothing brand operations system',
-    name: 'From fabric to profit.',
-    what: 'One system that runs a whole cash on delivery business: production, warehouse, orders, confirmation, carriers and profit.',
-    pipeline: [
-      'Fabric',
-      'Cutting',
-      'Workshops',
-      'Scan',
-      'Shelf',
-      'Order',
-      'Confirmation',
-      'Pickup',
-      'Carrier',
-      'Delivered',
-      'Profit',
-    ],
-    tags: [
-      'Shopify orders',
-      'WhatsApp, Messenger, Instagram',
-      'Order automations',
-      'VoIP calls',
-      'Carrier tracking',
-      'Team accounts',
-    ],
+  tags: ['77 seconds', 'In English', 'My own voice'],
+  /** The license of the music (CC BY 4.0) asks for this line next to the video. */
+  credit: {
+    text: 'Music: “Galactic Rap” by Kevin MacLeod (incompetech.com), licensed under',
+    license: { label: 'CC BY 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' },
   },
-
-  /** The four smaller cards. Each name is two words, one per line. */
-  cards: [
-    {
-      label: 'Private client abroad',
-      name: 'Backgammon platform',
-      text: 'Online multiplayer backgammon: real-time play, an operator back office and an integrity monitor.',
-    },
-    {
-      label: 'Company in Morocco',
-      name: 'Invoicing system',
-      text: 'Quotes, purchase orders, delivery notes and invoices, with clients and suppliers, in one system.',
-    },
-    {
-      label: 'Snesia, my own product',
-      name: 'Website builder',
-      text: 'A website builder SaaS in the style of Webflow, designed and built alone, from 2024 to 2025.',
-    },
-    {
-      label: 'Other freelance work',
-      name: 'And more.',
-      text: 'Among them, an admin platform for a client’s education marketplace, delivered in one month.',
-    },
-  ],
 }
 
 // ---------------------------------------------------------------------------
-// 07 I work with AI every day.
+// 08 I work with AI every day.
 // ---------------------------------------------------------------------------
 
 export const withAi = {
   id: 'ai',
-  chapter: '07',
+  chapter: '08',
   headline: 'I work with AI every day.',
   intro:
     'I use AI for coding, debugging, testing and thinking through architecture. Every piece of work goes through the same four steps, in the same order.',
@@ -491,16 +566,16 @@ export const withAi = {
 }
 
 // ---------------------------------------------------------------------------
-// 08 Contact. No phone number on the page.
+// 09 Contact. No phone number on the page.
 // ---------------------------------------------------------------------------
 
 export const contact = {
   id: 'contact',
-  chapter: '08',
+  chapter: '09',
   headline: 'Write to me.',
   /** Shown only while hero.openToWork is true, together with the label. */
   intro:
-    'I am open to fully remote roles in English: technical support, integrations, solutions and customer success first, and senior engineering roles too.',
+    'I am open for projects. Tell me what your business needs and what it runs on today, in a few lines. I am also open to a fully remote role in English.',
   email: emailAddress,
   actions: [
     { id: 'linkedin', label: 'LinkedIn', href: links.linkedin, external: true },

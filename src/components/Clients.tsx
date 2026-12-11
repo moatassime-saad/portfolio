@@ -1,12 +1,12 @@
-import { beyond } from '../content'
+import { clients } from '../content'
 import { pad } from '../lib/text'
 import { Chapter, StackedWords, Tags } from './Chapter'
 
-/* 06 Beyond the job: one big card with the pipeline diagram, then four cards. */
-export function Beyond() {
-  const { feature, cards } = beyond
+/* 03 Built for clients: one big card with the pipeline diagram, then four cards. */
+export function Clients() {
+  const { feature, cards } = clients
   return (
-    <Chapter id={beyond.id} number={beyond.chapter} headline={beyond.headline} intro={beyond.intro} dark>
+    <Chapter id={clients.id} number={clients.chapter} headline={clients.headline} intro={clients.intro} dark>
       <article className="feature">
         <div className="feature__head">
           <div className="feature__title">
