@@ -35,7 +35,7 @@ function structuredData(builtAt: string) {
       worksFor: { '@type': 'Organization', name: seo.person.employer },
       address: { '@type': 'PostalAddress', addressCountry: seo.person.country },
       knowsLanguage: seo.person.languages,
-      sameAs: [links.linkedin, links.github],
+      sameAs: [links.linkedin],
     },
   }
 }

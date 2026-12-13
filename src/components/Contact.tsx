@@ -3,7 +3,7 @@ import { available } from '../lib/actions'
 import { Chapter } from './Chapter'
 import { ActionLink, OpenFlag } from './HeroParts'
 
-/* 09 Contact: the email address as the visual, then three links. */
+/* 09 Contact: the email address as the visual, then its links. */
 export function Contact() {
   return (
     <Chapter

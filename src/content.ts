@@ -31,7 +31,7 @@ export type MediaItem = {
 }
 
 export type Action = {
-  id: 'project' | 'cv' | 'linkedin' | 'github'
+  id: 'project' | 'cv' | 'linkedin'
   label: string
   href: string
   /** Opens in a new tab. */
@@ -205,7 +205,6 @@ export const links = {
   project: `mailto:${emailAddress}?subject=Project`,
   cv: '/cv.pdf',
   linkedin: 'https://linkedin.com/in/saad-moatassime-688853188',
-  github: 'https://github.com/moatassime-saad',
 }
 
 // ---------------------------------------------------------------------------
@@ -604,7 +603,6 @@ export const contact = {
   email: emailAddress,
   actions: [
     { id: 'linkedin', label: 'LinkedIn', href: links.linkedin, external: true },
-    { id: 'github', label: 'GitHub', href: links.github, external: true },
     { id: 'cv', label: 'CV', href: links.cv },
   ] as Action[],
 }
