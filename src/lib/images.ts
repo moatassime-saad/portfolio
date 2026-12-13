@@ -35,12 +35,22 @@ export function webpSet(file: string, width: number) {
 }
 
 /*
- * How wide the hero photo is drawn (styles.css, --pw): 118% of the screen on
- * a phone, and never wider than maxDisplayWidth.
+ * How wide the hero photo is drawn (styles.css, --pw), for the design that
+ * content.ts picks (hero.design). The preload tag below and the photo itself
+ * share this, so the browser fetches the photo once, in the right size.
+ *   classic: the full width of the screen on a phone, and never wider than
+ *     maxDisplayWidth.
+ *   cover: 120% of the screen's width on a phone (a close crop), never
+ *     wider than 36rem; on wide screens as tall as the screen, never wider
+ *     than 40rem (styles.css, "01 Hero, cover").
  */
 
 const maxWidth = hero.photo.maxDisplayWidth
-export const heroPhotoSizes = `(min-width: ${Math.ceil(maxWidth / 1.18)}px) ${maxWidth}px, 118vw`
+const CLASSIC_SIZES = `(min-width: ${maxWidth}px) ${maxWidth}px, 100vw`
+const COVER_SIZES =
+  '(min-width: 64rem) and (min-aspect-ratio: 5/4) 40rem, (min-width: 30rem) 36rem, 120vw'
+
+export const heroPhotoSizes = hero.design === 'cover' ? COVER_SIZES : CLASSIC_SIZES
 
 /* The tag that makes the browser fetch the hero photo before it reads the styles. */
 export function heroPhotoPreload() {

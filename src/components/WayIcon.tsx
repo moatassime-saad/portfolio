@@ -16,8 +16,8 @@ const paths: Record<WayIconName, string> = {
   tools: 'M2 4h20v16H2z M2 9h20 M8 9v11 M11 13h8 M11 16h5',
   // Live signal
   realtime: 'M2 12h4l3-7 5 14 3-7h5',
-  // Phone
-  mobile: 'M7 2h10v20H7z M10.5 18.5h3',
+  // Stacked layers: a product built in layers
+  saas: 'M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5',
   // Arrow out
   project: 'M6 18 18 6 M8 6h10v10',
 

@@ -3,7 +3,7 @@ import { pad } from '../lib/text'
 import { Chapter, Tags } from './Chapter'
 import { Media } from './Media'
 
-/* 04 I build it: two large video tiles (the second mirrors the first), then two small tiles. */
+/* 04 I build it: three tiles, the picture on alternate sides (each tile mirrors the one before). */
 export function Build() {
   return (
     <Chapter id={build.id} number={build.chapter} headline={build.headline} intro={build.intro}>
@@ -24,20 +24,6 @@ export function Build() {
                   </li>
                 ))}
               </ol>
-              <Tags tags={tile.tags} />
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <div className="work-small">
-        {build.small.map((tile) => (
-          <article className="small-tile" key={tile.name}>
-            <Media id={tile.media} />
-            <div className="small-tile__text">
-              <p className="small-tile__what t-label">{tile.what}</p>
-              <h3 className="small-tile__name">{tile.name}</h3>
-              <p className="small-tile__owned">{tile.owned}</p>
               <Tags tags={tile.tags} />
             </div>
           </article>

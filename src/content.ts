@@ -22,6 +22,12 @@ export type MediaItem = {
   small?: string
   /** Videos only: the still shown before play. Path under /public. */
   poster?: string
+  /** Where the picture or video comes from, shown in a small label on its corner. */
+  source?: string
+  /** A spot that will never get a picture: this short word is drawn large in the same box instead. */
+  plate?: string
+  /** A spot that will never get a picture: these short words are drawn as a numbered grid instead (six fit). */
+  modules?: string[]
 }
 
 export type Action = {
@@ -45,7 +51,7 @@ export type WayIcon =
   | 'api'
   | 'tools'
   | 'realtime'
-  | 'mobile'
+  | 'saas'
   | 'project'
   // 06 Support
   | 'call'
@@ -89,33 +95,77 @@ export const media: MediaItem[] = [
     id: 'egrow-video',
     type: 'video',
     ratio: '16:9',
-    duration: '30s',
-    description: 'eGrow.com tour: orders, the CRM and the inbox with its three channels',
-    file: '',
-    poster: '',
+    duration: '86s',
+    description: 'eGrow.com tour: the order centers, the inbox, AI agents, campaigns and analytics, then the parts I built',
+    file: '/media/egrow-1080.mp4',
+    small: '/media/egrow-720.mp4',
+    poster: '/media/egrow.jpg',
   },
   {
     id: 'automations-video',
     type: 'video',
     ratio: '16:9',
-    duration: '30s',
-    description: 'Automation builder tour: a WhatsApp order confirmation flow, built live',
-    file: '',
-    poster: '',
-  },
-  {
-    id: 'beloud-image',
-    type: 'image',
-    ratio: '4:3',
-    description: 'Beloud.com on the web, beside the iOS app',
-    file: '',
+    duration: '97s',
+    description: 'eGrow Automations tour: how an integration is defined, how the engine runs an automation, and the AI agent',
+    file: '/media/automations-1080.mp4',
+    small: '/media/automations-720.mp4',
+    poster: '/media/automations.jpg',
   },
   {
     id: 'cms-image',
     type: 'image',
-    ratio: '4:3',
-    description: 'The moderation and ticket handling screen',
+    ratio: '16:9',
+    description: 'The modules of the internal CMS: tickets, reports, content, news, ads and search',
     file: '',
+    modules: ['Tickets', 'Reports', 'Content', 'News', 'Ads', 'Search'],
+  },
+  {
+    id: 'clothing-video',
+    type: 'video',
+    ratio: '16:9',
+    duration: '59s',
+    description: 'Clothing brand system tour: production, warehouse, orders, confirmation, carriers and profit',
+    file: '/media/clothing-brand-1080.mp4',
+    small: '/media/clothing-brand-720.mp4',
+    poster: '/media/clothing-brand.jpg',
+  },
+  {
+    id: 'backgammon-video',
+    type: 'video',
+    ratio: '16:9',
+    duration: '78s',
+    description: 'Backgammon platform tour: the live game, the back office and how I work with Claude Code',
+    file: '/media/backgammon-1080.mp4',
+    small: '/media/backgammon-720.mp4',
+    poster: '/media/backgammon.jpg',
+  },
+  {
+    id: 'invoicing-video',
+    type: 'video',
+    ratio: '16:9',
+    duration: '94s',
+    description: 'Invoicing system tour: quotes, purchase orders, delivery notes, invoices and PDFs, and how I built it with Claude Code',
+    file: '/media/invoicing-1080.mp4',
+    small: '/media/invoicing-720.mp4',
+    poster: '/media/invoicing.jpg',
+  },
+  {
+    id: 'builder-video',
+    type: 'video',
+    ratio: '16:9',
+    duration: '124s',
+    description: 'Website builder tour: the visual editor, styles per screen size, teams, the HTML and CSS export, and what I learned in Nuxt 3',
+    file: '/media/snesia-1080.mp4',
+    small: '/media/snesia-720.mp4',
+    poster: '/media/snesia.jpg',
+  },
+  {
+    id: 'more-plate',
+    type: 'image',
+    ratio: '16:9',
+    description: 'Other client projects: an admin platform delivered in one month',
+    file: '',
+    plate: '1 month',
   },
   {
     id: 'intro-video',
@@ -127,38 +177,6 @@ export const media: MediaItem[] = [
     small: '/media/hear-me-720.mp4',
     poster: '/media/hear-me.jpg',
   },
-  {
-    id: 'ai-video-1',
-    type: 'video',
-    ratio: '9:16',
-    description: 'Ad video one, with voiceover and captions',
-    file: '',
-    poster: '',
-  },
-  {
-    id: 'ai-video-2',
-    type: 'video',
-    ratio: '9:16',
-    description: 'Ad video two, in a different animation style',
-    file: '',
-    poster: '',
-  },
-  {
-    id: 'ai-video-3',
-    type: 'video',
-    ratio: '9:16',
-    description: 'Explainer one, with voiceover and music',
-    file: '',
-    poster: '',
-  },
-  {
-    id: 'ai-video-4',
-    type: 'video',
-    ratio: '9:16',
-    description: 'Explainer two, on eGrow’s own dashboard',
-    file: '',
-    poster: '',
-  },
 ]
 
 /** Words used on placeholders and players. */
@@ -168,6 +186,8 @@ export const mediaLabels = {
   image: 'Image',
   pdf: 'PDF',
   play: 'Play video',
+  /** On the button that closes the large player. */
+  close: 'Close',
 }
 
 // ---------------------------------------------------------------------------
@@ -232,6 +252,13 @@ export const seo = {
 // ---------------------------------------------------------------------------
 
 export const hero = {
+  /*
+   * Which hero the page draws. Both use every word and the photo below.
+   *   'cover': the ink cover, the full name across the photo (HeroCover.tsx)
+   *   'classic': the red panel with SAAD split in two colors (Hero.tsx)
+   */
+  design: 'cover' as 'cover' | 'classic',
+
   chapter: '01',
   firstName: 'Moatassime',
   lastName: 'Saad',
@@ -254,11 +281,11 @@ export const hero = {
   photo: {
     src: '/media/Saad_Hero_Cutout.png',
     alt: 'Portrait of Moatassime Saad',
-    width: 1122,
-    height: 1402,
+    width: 1024,
+    height: 1536,
     maxDisplayWidth: 560,
-    hairTop: 0.121,
-    cropLine: 0.72,
+    hairTop: 0.102,
+    cropLine: 1,
   },
 
   /** The first button opens an email with the subject "Project". */
@@ -279,13 +306,12 @@ export const hero = {
 //   - 02 and 06: the notes under the two grids of eight cells (30 characters
 //     or so, never longer); every label is two words
 //   - 03: the four card texts and the four card labels; card names are two words
-//   - 04: the two "what" lines and the six "owned" lines of the large tiles
-//   - 04: the two "owned" sentences, the two labels and the two tags of the small tiles
+//   - 04: the three "what" lines and the "owned" lines of the three tiles
 //   - 05: the four timeline lines (one line each on a phone, 43 characters at most)
 //   - 06: the three fact captions
-//   - 08: the four step lines, and the four video descriptions
+//   - 08: the eight step labels and the eight step lines
 // When you change one of them, keep it within two or three characters of its
-// partners. The two large tiles must also keep the same number of tags.
+// partners. The three tiles must also keep the same number of tags.
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
@@ -310,7 +336,7 @@ export const offer = {
     { icon: 'api', label: 'Public APIs', note: 'OAuth server and developer portal' },
     { icon: 'tools', label: 'Internal tools', note: 'Invoicing, admin and moderation' },
     { icon: 'realtime', label: 'Real-time platforms', note: 'Online multiplayer backgammon' },
-    { icon: 'mobile', label: 'Mobile apps', note: 'The Beloud iOS app, in Flutter' },
+    { icon: 'saas', label: 'SaaS products', note: 'Snesia, my own website builder' },
     { icon: 'project', label: 'Your project', note: 'Tell me what your business needs', href: links.project },
   ] as Way[],
 
@@ -341,10 +367,11 @@ export const clients = {
   intro:
     'I take client projects and work directly with the business owner each time, from the first call to delivery. These are the main ones, and one of my own.',
 
-  /** The big card. "pipeline" is drawn as the diagram, in this order. */
+  /** The big card. "pipeline" is drawn as the diagram, in this order. "media" is its video. */
   feature: {
     label: 'Clothing brand operations system',
     name: 'From fabric to profit.',
+    media: 'clothing-video',
     what: 'One system that runs a whole cash on delivery business: production, warehouse, orders, confirmation, carriers and profit.',
     pipeline: [
       'Fabric',
@@ -369,26 +396,34 @@ export const clients = {
     ],
   },
 
-  /** The four smaller cards. Each name is two words, one per line. */
+  /**
+   * The four smaller cards. Each name is two words, one per line. Words
+   * between == and == get a hand-drawn marker behind them, here and in every
+   * chapter intro.
+   */
   cards: [
     {
       label: 'Private client abroad',
       name: 'Backgammon platform',
-      text: 'Online multiplayer backgammon: real-time play, an operator back office and an integrity monitor.',
+      media: 'backgammon-video',
+      text: 'Real-time multiplayer backgammon, a back office and an integrity monitor, ==built with Claude Code==.',
     },
     {
       label: 'Company in Morocco',
       name: 'Invoicing system',
-      text: 'Quotes, purchase orders, delivery notes and invoices, with clients and suppliers, in one system.',
+      media: 'invoicing-video',
+      text: 'Quotes, purchase orders, delivery notes and invoices in one system, ==built with Claude Code==.',
     },
     {
       label: 'Snesia, my own product',
       name: 'Website builder',
+      media: 'builder-video',
       text: 'A website builder SaaS in the style of Webflow, designed and built alone, from 2024 to 2025.',
     },
     {
       label: 'Other client projects',
       name: 'And more.',
+      media: 'more-plate',
       text: 'Among them, an admin platform for a client’s education marketplace, delivered in one month.',
     },
   ],
@@ -403,9 +438,9 @@ export const build = {
   chapter: '04',
   headline: 'I build it.',
   intro:
-    'Four production systems at SafeApps. I own backend and frontend on each, make the architecture decisions, lead the developers and review their pull requests.',
+    'Three production systems at SafeApps. I own backend and frontend on each, make the architecture decisions, lead the developers and review their pull requests.',
 
-  /** The two large video tiles. "tags" are the small grey context tags. */
+  /** The three tiles, picture on alternate sides. "tags" are the small grey context tags. */
   large: [
     {
       name: 'eGrow.com',
@@ -429,25 +464,16 @@ export const build = {
       ],
       tags: ['2025 to now', 'Embedded inside eGrow'],
     },
-  ],
-
-  /** The two small tiles. */
-  small: [
-    {
-      name: 'Beloud.com',
-      what: 'Social network',
-      media: 'beloud-image',
-      owned:
-        'I rebuilt the web platform for the rebrand and shipped the native iOS app from scratch in Flutter.',
-      tags: ['A network of 50M+ users'],
-    },
     {
       name: 'Internal CMS',
-      what: 'Moderation tool',
+      what: 'The back office 25 to 30 moderators used daily, behind 10+ mobile apps.',
       media: 'cms-image',
-      owned:
-        'I built the moderation and ticketing tool that replaced manual bans and manual ticket handling.',
-      tags: ['25 to 30 moderators daily'],
+      owned: [
+        'I built the CMS behind the apps: tickets, reports and user content.',
+        'It runs the news: headlines, text edits, fake news checks and removal.',
+        'It manages the in-app ads and searches users, posts, comments and news.',
+      ],
+      tags: ['2021 to 2023', '50M+ installs'],
     },
   ],
 }
@@ -531,9 +557,10 @@ export const hearMe = {
     'This is how I sound on a call: 77 seconds of my own voice, in English, over a marker sketch of my path, what I build and how I work with customers.',
   media: 'intro-video',
   tags: ['77 seconds', 'In English', 'My own voice'],
-  /** The license of the music (CC BY 4.0) asks for this line next to the video. */
+  /** The license of the music (CC BY 4.0) asks for this line. Every video on the
+      page uses the same track, so this one line covers them all. */
   credit: {
-    text: 'Music: “Galactic Rap” by Kevin MacLeod (incompetech.com), licensed under',
+    text: 'Music in every video on this page: “Galactic Rap” by Kevin MacLeod (incompetech.com), edited to fit, licensed under',
     license: { label: 'CC BY 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' },
   },
 }
@@ -547,22 +574,20 @@ export const withAi = {
   chapter: '08',
   headline: 'I work with AI every day.',
   intro:
-    'I use AI for coding, debugging, testing and thinking through architecture. Every piece of work goes through the same four steps, in the same order.',
+    'I built the backgammon platform and the invoicing system ==with Claude Code==. Every piece of work goes through the same eight steps, in the same order.',
 
-  /** The four steps, in order. */
+  /** The eight steps, in order. The decisions are mine, the AI writes what I ask for. */
   steps: [
+    { label: 'AI proposes', line: 'I let the AI propose first, then I keep what is good and fix the rest.' },
     { label: 'Brainstorm', line: 'The AI and I talk it over until we agree on tools, code and approach.' },
+    { label: 'Architecture', line: 'The architecture is mine: I decide how the whole system fits together.' },
     { label: 'Step by step', line: 'Then I go through the work step by step, one small piece at a time.' },
+    { label: 'AI writes', line: 'The AI writes only the code I ask for, and I correct it when it is wrong.' },
     { label: 'AI test run', line: 'The AI runs the tests in a test environment, away from production.' },
+    { label: 'File review', line: 'I read the changed files myself and make my own changes to the code.' },
     { label: 'My own test', line: 'Then I test it locally myself, and only after that I push it to staging.' },
   ],
 
-  /** The videos made with my own tool. The tool itself is never linked. */
-  gallery: {
-    title: 'Ads and explainers',
-    text: 'A private tool I built: more than 80 animation styles, with voiceover, sound effects, captions and music.',
-    media: ['ai-video-1', 'ai-video-2', 'ai-video-3', 'ai-video-4'],
-  },
 }
 
 // ---------------------------------------------------------------------------

@@ -1,11 +1,9 @@
 import { withAi } from '../content'
 import { pad } from '../lib/text'
 import { Chapter } from './Chapter'
-import { Media } from './Media'
 
-/* 08 I work with AI every day: the four steps, then the videos. */
+/* 08 I work with AI every day: the eight steps, in order. */
 export function WithAi() {
-  const { gallery } = withAi
   return (
     <Chapter id={withAi.id} number={withAi.chapter} headline={withAi.headline} intro={withAi.intro}>
       <ol className="track track--flow">
@@ -19,20 +17,6 @@ export function WithAi() {
           </li>
         ))}
       </ol>
-
-      <div className="gallery">
-        <div className="gallery__head">
-          <h3 className="gallery__title">{gallery.title}</h3>
-          <p className="gallery__text">{gallery.text}</p>
-        </div>
-        <ul className="gallery__grid">
-          {gallery.media.map((id) => (
-            <li key={id}>
-              <Media id={id} />
-            </li>
-          ))}
-        </ul>
-      </div>
     </Chapter>
   )
 }

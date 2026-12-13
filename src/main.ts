@@ -21,10 +21,16 @@ if (track) {
   track.style.setProperty('--mark-chars', String(Math.max(...marks.map((mark) => mark.textContent!.length))))
 }
 
-// A video loads only when its play button is clicked, then plays in place.
+// A video loads only when its play button is clicked. In a large box it
+// plays in place. In a small box (a card) it opens in the large player over
+// the page, and the card keeps its still and its button.
 // A phone, a slow connection or a browser set to save data gets the lighter
 // copy of the video, when there is one.
 type Connection = { saveData?: boolean; effectiveType?: string }
+
+const theater = document.querySelector<HTMLDialogElement>('#theater')
+const stage = theater?.querySelector<HTMLElement>('.theater__frame')
+let opener: HTMLElement | undefined
 
 document.addEventListener('click', (event) => {
   const button = (event.target as Element).closest<HTMLElement>('[data-video]')
@@ -44,5 +50,36 @@ document.addEventListener('click', (event) => {
   video.controls = true
   video.autoplay = true
   video.playsInline = true
-  frame.replaceChildren(video)
+
+  const title = button.dataset.videoTheater
+  if (title === undefined || !theater || !stage) {
+    frame.replaceChildren(video)
+    return
+  }
+  theater.querySelector('.theater__title')!.textContent = title
+  theater.style.setProperty('--ratio', frame.style.getPropertyValue('--ratio'))
+  stage.replaceChildren(video)
+  opener = button
+  theater.showModal()
+  // The space bar and the arrow keys go to the video, not to "Close".
+  video.focus()
+})
+
+// The large player closes with its button, with the Escape key (the browser
+// does that one) or with a click on the dark area around it.
+theater?.addEventListener('click', (event) => {
+  const target = event.target as Element
+  if (target === theater || target.closest('[data-theater-close]')) theater.close()
+})
+
+// Closed: the video stops, stops downloading and leaves the page.
+theater?.addEventListener('close', () => {
+  const video = stage?.querySelector('video')
+  if (video) {
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
+  }
+  stage?.replaceChildren()
+  opener?.focus()
 })

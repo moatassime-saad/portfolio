@@ -31,7 +31,11 @@ export function Chapter({
           {aside}
         </div>
         <h2 className="chapter-headline">{headline}</h2>
-        {intro && <p className="chapter-intro">{intro}</p>}
+        {intro && (
+          <p className="chapter-intro">
+            <Marked text={intro} />
+          </p>
+        )}
         {children}
       </div>
     </section>
@@ -47,6 +51,19 @@ export function Tags({ tags }: { tags: string[] }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/* Text where the words between == and == get a hand-drawn marker behind them. */
+export function Marked({ text }: { text: string }) {
+  return text.split(/==(.+?)==/).map((part, i) =>
+    i % 2 ? (
+      <mark className="marker" key={i}>
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
   )
 }
 

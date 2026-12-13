@@ -2,7 +2,8 @@ import { hearMe } from '../content'
 import { Chapter, Tags } from './Chapter'
 import { Media } from './Media'
 
-/* 07 Hear me: the intro video, as one large player, with the music's credit under it. */
+/* 07 Hear me: the intro video, as one large player. Under it, the credit for the
+   music, which covers every video on the page. */
 export function HearMe() {
   const { credit } = hearMe
   return (
