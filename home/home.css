@@ -85,6 +85,15 @@ p {
   --flag-line: var(--accent);
 }
 
+/* An open card on black: the second one, so the page keeps its two halves. */
+.door--dark {
+  background: var(--ink);
+  color: var(--paper);
+  --rule: var(--paper);
+  --quiet: var(--paper);
+}
+
+/* A card whose site is not live yet: grey, and not a link. */
 .door--closed {
   background: var(--ink);
   color: var(--fog);
@@ -190,6 +199,9 @@ p {
 .door--open:hover,
 .door--open:focus-visible {
   background: var(--accent);
+  color: var(--ink);
+  --rule: var(--ink);
+  --quiet: var(--ink);
   --flag-bg: var(--ink);
   --flag-ink: var(--paper);
   --flag-line: var(--ink);

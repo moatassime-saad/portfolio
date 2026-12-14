@@ -6,7 +6,7 @@
     <title>Moatassime: Saad Moatassime and Oussama Moatassime</title>
     <meta
       name="description"
-      content="Saad Moatassime, Tech Lead &amp; Software Architect. Oussama Moatassime, Voice Engineer. Choose a portfolio."
+      content="Saad Moatassime, Tech Lead &amp; Software Architect. Oussama Moatassime, Voice &amp; Network Engineer. Choose a portfolio."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://moatassime.com/" />
@@ -23,7 +23,7 @@
     <meta property="og:title" content="Moatassime: Saad Moatassime and Oussama Moatassime" />
     <meta
       property="og:description"
-      content="Saad Moatassime, Tech Lead &amp; Software Architect. Oussama Moatassime, Voice Engineer. Choose a portfolio."
+      content="Saad Moatassime, Tech Lead &amp; Software Architect. Oussama Moatassime, Voice &amp; Network Engineer. Choose a portfolio."
     />
     <meta property="og:image" content="https://moatassime.com/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="twitter:title" content="Moatassime: Saad Moatassime and Oussama Moatassime" />
     <meta
       name="twitter:description"
-      content="Saad Moatassime, Tech Lead &amp; Software Architect. Oussama Moatassime, Voice Engineer. Choose a portfolio."
+      content="Saad Moatassime, Tech Lead &amp; Software Architect. Oussama Moatassime, Voice &amp; Network Engineer. Choose a portfolio."
     />
     <meta name="twitter:image" content="https://moatassime.com/og.png" />
 
@@ -52,11 +52,7 @@
   </head>
   <body>
     <!--
-      The entry page: two cards, one per person.
-      To open the second card once oussama.moatassime.com is live:
-        1. change its <div ... aria-disabled="true"> into
-           <a class="door door--open" href="https://oussama.moatassime.com/"> (and its closing tag),
-        2. set its flag to "Live" and add the arrow, as on the first card.
+      The entry page: two cards, one per person, white then black.
       Keep the two cards the same: same parts, lines of about the same length.
     -->
     <main class="doors">
@@ -80,20 +76,23 @@
         </div>
       </a>
 
-      <div class="door door--closed" aria-disabled="true">
+      <a class="door door--open door--dark" href="https://oussama.moatassime.com/">
         <div class="door__bar">
           <span class="door__num">02</span>
-          <span class="door__flag">Coming soon</span>
+          <span class="door__flag">Live</span>
         </div>
         <div class="door__body">
           <h2 class="door__name"><span>Oussama</span> <span>Moatassime</span></h2>
-          <p class="door__role">Voice Engineer</p>
-          <p class="door__line">A portfolio is on the way.</p>
+          <p class="door__role">Voice &amp; Network Engineer</p>
+          <p class="door__line">I build voice systems and keep them alive.</p>
           <div class="door__foot">
             <span>oussama.moatassime.com</span>
+            <svg class="door__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+            </svg>
           </div>
         </div>
-      </div>
+      </a>
     </main>
   </body>
 </html>
