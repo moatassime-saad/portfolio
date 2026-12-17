@@ -1,12 +1,13 @@
 # One container: Nginx with both sites inside.
 #
 # On your machine:  docker compose up --build -d
-#   http://localhost:8090        the portfolio
-#   http://home.localhost:8090   the entry page
+#   http://localhost:3010        the portfolio
+#   http://home.localhost:3010   the entry page
+# (3010 comes from PORTFOLIO_PORT in the local .env file, which is not committed.)
 #
-# The server runs this same file. The image is built by GitHub Actions and
-# sent over (.github/workflows/deploy.yml); the server's own Nginx passes
-# visitors on to port 8090 (nginx/host.conf).
+# The server runs this same file with no .env, so it stays on port 8090. The
+# image is built by GitHub Actions and sent over (.github/workflows/deploy.yml);
+# the server's own Nginx passes visitors on to port 8090 (nginx/host.conf).
 name: moatassime-portfolio
 
 services:
@@ -16,4 +17,4 @@ services:
     container_name: moatassime_portfolio
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8090:80"
+      - "127.0.0.1:${PORTFOLIO_PORT:-8090}:80"

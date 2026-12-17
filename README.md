@@ -40,8 +40,10 @@ To see exactly what the server runs:
 
 ```sh
 docker compose up --build -d
-# http://localhost:8090 (the portfolio) and http://home.localhost:8090 (the entry page)
+# http://localhost:3010 (the portfolio) and http://home.localhost:3010 (the entry page)
 ```
+
+The local port comes from `PORTFOLIO_PORT=3010` in a `.env` file next to `docker-compose.yml` (not committed). Without it, the container uses 8090, which is what the server runs.
 
 ## Changing content
 
